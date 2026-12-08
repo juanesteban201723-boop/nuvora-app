@@ -642,6 +642,7 @@ function startListeners(){
     state.materiales = snap.docs.map(d=>({id:d.id, ...d.data()}));
     document.getElementById('saveNote').textContent = 'Sincronizado con la nube ✓';
     render();
+    if(compraEnlace) setTimeout(aplicarCompraEnlace, 300);
   }));
   unsubscribers.push(db.collection('formula').onSnapshot(snap=>{
     state.formula = snap.docs.map(d=>({id:d.id, ...d.data()}));
@@ -2381,6 +2382,37 @@ function renderCompras(){
 }
 
 function escAttr(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
+// ---------- Compra que llega por enlace (Claude lee la factura y arma el enlace) ----------
+let compraEnlace = null;
+(function(){
+  const h = location.hash || '';
+  if(!h.startsWith('#compra=')) return;
+  try{
+    let b = h.slice(8).replace(/-/g,'+').replace(/_/g,'/');
+    while(b.length % 4) b += '=';
+    const bytes = Uint8Array.from(atob(b), c=>c.charCodeAt(0));
+    compraEnlace = JSON.parse(new TextDecoder().decode(bytes));
+  }catch(e){ alert('El enlace de la compra está dañado. Pide uno nuevo.'); }
+  history.replaceState(null, '', location.pathname + location.search);
+})();
+function aplicarCompraEnlace(){
+  if(!compraEnlace || !state.materiales.length) return;
+  const c = compraEnlace; compraEnlace = null;
+  const buscarMat = (n)=>{ const k = normalizarNombre(n); const m = state.materiales.find(x=>normalizarNombre(x.nombre)===k); return m ? m.nombre : null; };
+  const prov = state.proveedoresCatalogo.find(x=>normalizarNombre(x.nombre)===normalizarNombre(c.p||''));
+  const d = nuevoDocCompra();
+  d.proveedor = prov ? prov.nombre : (c.p||'');
+  if(c.f) d.fecha = c.f;
+  d.forma = c.fp==='credito' ? 'credito' : 'efectivo';
+  d.obs = c.o || '';
+  d.lineas = (c.it||[]).map(x=>{ const m = buscarMat(x.m); return {id:null, material: m || x.m, cantidad: x.c, costo: x.v, unidad: x.u||'', nuevo: !m}; });
+  if(!d.lineas.length) d.lineas = nuevoDocCompra().lineas;
+  d.desdeFoto = true;
+  docCompra = d;
+  if(getTabsForCurrentUser().some(t=>t.id==='inventario')) activeTab = 'inventario';
+  render(); window.scrollTo(0,0);
+}
+
 function nuevoDocCompra(){
   return {editando:false, numero:null, idsOriginales:[], proveedor:'', fecha:todayISO(), forma:'efectivo', obs:'', lineas:[{id:null, material:'', cantidad:'', costo:''}]};
 }
@@ -2408,7 +2440,8 @@ function renderInventario(){
   const d = docCompra;
 
   const provOpts = state.proveedoresCatalogo.slice().sort((a,b)=>a.nombre.localeCompare(b.nombre))
-    .map(p=>`<option value="${escAttr(p.nombre)}" ${p.nombre===d.proveedor?'selected':''}>${p.nombre}</option>`).join('');
+    .map(p=>`<option value="${escAttr(p.nombre)}" ${p.nombre===d.proveedor?'selected':''}>${p.nombre}</option>`).join('')
+    + (d.proveedor && !state.proveedoresCatalogo.some(p=>p.nombre===d.proveedor) ? `<option value="${escAttr(d.proveedor)}" selected>${d.proveedor} (nuevo)</option>` : '');
   const matsOrdenados = state.materiales.slice().sort((a,b)=>a.nombre.localeCompare(b.nombre));
 
   const lineasHtml = d.lineas.map((l,i)=>{
@@ -2416,7 +2449,7 @@ function renderInventario(){
     const unidad = m ? (m.unidad||'kg') : '';
     const tot = (Number(l.cantidad)||0)*(Number(l.costo)||0);
     const opts = matsOrdenados.map(x=>`<option value="${escAttr(x.nombre)}" ${x.nombre===l.material?'selected':''}>${x.nombre} (${x.unidad||'kg'})</option>`).join('');
-    const faltante = l.material && !m ? `<option value="${escAttr(l.material)}" selected>${l.material}</option>` : '';
+    const faltante = l.material && !m ? `<option value="${escAttr(l.material)}" selected>${l.material} (material nuevo${l.unidad?', '+l.unidad:''})</option>` : '';
     return `<div class="doc-linea">
       <div class="doc-linea-top">
         <span class="doc-n">${i+1}</span>
@@ -2442,6 +2475,7 @@ function renderInventario(){
 
   const formHtml = canEdit ? `<div class="card">
     <div class="card-title">${d.editando ? `✏️ Editando remisión ${d.numero||''}` : 'Nueva entrada de inventario'}</div>
+    ${d.desdeFoto ? `<div class="alert-banner" style="margin:0 16px 10px;background:var(--blue-bg);color:var(--blue);border-color:var(--blue)">📷 Esta compra se llenó desde la factura. Revisa que esté bien y toca <b>Guardar entrada</b>.${d.lineas.some(l=>l.nuevo && !state.materiales.some(m=>m.nombre===l.material)) ? `<br>Se van a crear estos materiales nuevos: <b>${d.lineas.filter(l=>l.nuevo && !state.materiales.some(m=>m.nombre===l.material)).map(l=>l.material).join(', ')}</b>. Si alguno ya existe con otro nombre, cámbialo en su línea.` : ''}</div>` : ''}
     <div class="card-desc">${d.editando ? 'Cambia lo que necesites (proveedor, fecha, cantidades, costos), agrega o quita líneas y toca Guardar cambios. El stock se recalcula solo.' : 'Llena el encabezado, agrega una línea por cada material que llegó y guarda. Todo queda en una sola remisión y suma al stock.'}</div>
     <div class="form-grid">
       <div class="full"><label>Proveedor</label>
@@ -5383,6 +5417,20 @@ function attachHandlers(){
       if(!lineas.length){ alert('Agrega al menos un material con su cantidad.'); return; }
       if(d.forma==='credito' && !d.proveedor){ alert('Para compras a crédito debes elegir el proveedor.'); return; }
       const fecha = d.fecha || todayISO();
+      const faltan = lineas.filter(l=>!state.materiales.some(x=>x.nombre===l.material));
+      if(faltan.length){
+        if(!confirm(`Estos materiales no existen y se van a crear: ${faltan.map(l=>l.material).join(', ')}. ¿Seguir?`)) return;
+        try{
+          for(const l of faltan){
+            const unidad = l.unidad || 'unidad';
+            await db.collection('materiales').add({nombre:l.material, tipo:'Otro', unidad, stockInicial:0, stockMinimo:0, costoInicial:0});
+            state.materiales.push({nombre:l.material, unidad});
+          }
+        }catch(e){ alert('No se pudo crear el material: ' + e.message); return; }
+      }
+      if(d.proveedor && !state.proveedoresCatalogo.some(p=>normalizarNombre(p.nombre)===normalizarNombre(d.proveedor))){
+        try{ await db.collection('proveedores').add({nombre:d.proveedor}); }catch(e){}
+      }
       const datos = (l)=>{
         const m = state.materiales.find(x=>x.nombre===l.material);
         const cantidad = Number(l.cantidad), costoUnitario = Number(l.costo)||0;
