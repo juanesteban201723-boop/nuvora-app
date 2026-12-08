@@ -2967,7 +2967,7 @@ function renderVentas(){
     filaDeVenta[v.id] = `<tr class="${(v.formaPago==='credito' && !v.pagado && dias>30) ? 'row-alert' : ''}">
       <td style="padding-left:14px">${nombreProducto(producto)}${v.talla?' '+v.talla+(v.tipoParrilla==='plus'?' (Plus)':' (Estándar)'):''}${v.medida?' '+v.medida:''}${v.observaciones?`<br><span style="font-size:10px;color:var(--ink-soft);font-style:italic;">${v.observaciones}</span>`:''}</td>
       <td class="num">${fmt(v.cmVendidos)} ${esUnidades?'un.':'cm'}</td>
-      <td class="num">${fmtMoney(v.total)}</td>
+      <td class="num">${fmtMoney(v.total)}${v.precioEspecial?`<br><span style="font-size:10px;color:var(--blue);font-weight:700" title="Precio de lista ${fmtMoney(v.precioLista)}">precio especial</span>`:''}</td>
       <td>${estado}</td>
       <td>${marcarBtn}${deshacerBtn}${editarBtn}${myRole==='admin' ? `<button class="del-btn" data-del-col="ventas" data-id="${v.id}">✕</button>` : ''}</td>
     </tr>${filaEdicion}`;
@@ -2992,7 +2992,7 @@ function renderVentas(){
       <div class="full" style="border:1px solid var(--line); border-radius:6px; padding:8px; background:var(--paper);">
         <div style="font-weight:700; font-size:12px; margin-bottom:6px;">🧾 Lleva ${carritoVenta.length} producto${carritoVenta.length>1?'s':''}</div>
         <table><thead><tr><th>Cant.</th><th>Detalle</th><th>V. unit.</th><th>Valor</th><th></th></tr></thead><tbody>
-        ${carritoVenta.map((it,i)=>`<tr><td class="num">${fmt(it.cmVendidos)} ${it.unidadTxt}</td><td>${it.detalle}</td><td class="num">${fmtMoney(it.precioPorCm)}</td><td class="num">${fmtMoney(it.total)}</td><td><button class="del-btn" data-quitar-item-venta="${i}" title="Quitar">✕</button></td></tr>`).join('')}
+        ${carritoVenta.map((it,i)=>`<tr><td class="num">${fmt(it.cmVendidos)} ${it.unidadTxt}</td><td>${it.detalle}</td><td class="num">${fmtMoney(it.precioPorCm)}${it.precioEspecial?`<br><span style="font-size:10px;color:var(--blue);font-weight:700">especial</span>`:''}</td><td class="num">${fmtMoney(it.total)}</td><td><button class="del-btn" data-quitar-item-venta="${i}" title="Quitar">✕</button></td></tr>`).join('')}
         <tr><td colspan="3" style="text-align:right; font-weight:700;">TOTAL</td><td class="num" style="font-weight:700;">${fmtMoney(totalCarritoVenta)}</td><td></td></tr>
         </tbody></table>
       </div>` : '';
@@ -3070,7 +3070,8 @@ function renderVentas(){
       ${esMedidaForm ? `<div class="full"><label>Medida</label><select id="v-medida">${medidaOptionsVenta}</select></div>` : ''}
       ${esMaterialForm ? `<div class="full"><label>Material</label><select id="v-material">${materialOptionsVenta || '<option value="">No hay materiales cargados</option>'}</select></div>` : ''}
       <div><label>${esMaterialForm ? `Cantidad (${ventaMaterialSel ? (state.materiales.find(m=>m.nombre===ventaMaterialSel)||{}).unidad||'kg' : 'kg/ml'})` : (esUnidadesForm?'Cantidad':'Cm')}</label><input id="v-cm" type="number" step="any" inputmode="decimal"></div>
-      <div><label>${esUnidadesForm || esMaterialForm ? 'Precio unidad ($)' : 'Precio por cm ($)'}</label><input id="v-precio" type="number" step="any" inputmode="numeric" value="${precioAuto}"></div>
+      <div><label>${esUnidadesForm || esMaterialForm ? 'Precio unidad ($)' : 'Precio por cm ($)'}</label><input id="v-precio" type="number" step="any" inputmode="numeric" value="${precioAuto}" data-lista="${precioAuto}"></div>
+      <div class="full" style="font-size:11px;color:var(--ink-soft);margin-top:-4px">${precioAuto ? `Precio de lista: ${fmtMoney(precioAuto)}. Si a este cliente le das un precio especial, escríbelo encima.` : 'Escribe el precio.'}</div>
       <button class="export-btn" id="v-add-item" style="grid-column:1/-1;font-weight:700">＋ Agregar a la remisión</button>
     </div>
   </div>
@@ -5841,6 +5842,8 @@ function attachHandlers(){
     if(!cmVendidos){ if(!silencioso) alert('Escribe la cantidad del artículo.'); return null; }
     if(producto==='material_suelto' && !materialVendido){ alert('Elige qué material vas a vender.'); return null; }
     const item = { producto, cmVendidos, precioPorCm, total: cmVendidos*precioPorCm };
+    const lista = Number(document.getElementById('v-precio').getAttribute('data-lista')) || 0;
+    if(lista && precioPorCm && Math.round(precioPorCm) !== Math.round(lista)){ item.precioEspecial = true; item.precioLista = lista; }
     if(producto==='parrillas' && talla){ item.talla = talla; item.tipoParrilla = tipoParrilla || 'estandar'; }
     if(medida) item.medida = medida;
     if(producto==='material_suelto' && materialVendido) item.material = materialVendido;
@@ -5885,6 +5888,7 @@ function attachHandlers(){
         if(it.talla){ data.talla = it.talla; data.tipoParrilla = it.tipoParrilla; }
         if(it.medida) data.medida = it.medida;
         if(it.material) data.material = it.material;
+        if(it.precioEspecial){ data.precioEspecial = true; data.precioLista = it.precioLista; }
         batch.set(db.collection('ventas').doc(), data);
       });
       await batch.commit();
