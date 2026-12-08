@@ -2918,7 +2918,8 @@ function renderVentas(){
   const stockParrillas = stockParrillasTerminadas();
 
   // --- Historial de ventas ---
-  let ventaRows = state.ventas.map(v=>{
+  const filaDeVenta = {};
+  state.ventas.forEach(v=>{
     const producto = v.producto || 'casata';
     const esUnidades = esProductoUnidades(producto);
     let estado;
@@ -2963,13 +2964,25 @@ function renderVentas(){
       </td></tr>`;
     }
 
-    return `<tr class="${(v.formaPago==='credito' && !v.pagado && dias>30) ? 'row-alert' : ''}">
-      <td>${v.fecha}<br><span style="font-size:10.5px;color:var(--ink-soft)">${v.numeroRemision?`<b>${v.numeroRemision}</b> · `:''}${v.cliente}${producto!=='casata'?` · ${nombreProducto(producto)}${v.talla?' '+v.talla+(v.tipoParrilla==='plus'?' (Plus)':' (Estándar)'):''}${v.medida?' '+v.medida:''}`:''}</span>${v.observaciones?`<br><span style="font-size:10px;color:var(--ink-soft);font-style:italic;">${v.observaciones}</span>`:''}</td>
+    filaDeVenta[v.id] = `<tr class="${(v.formaPago==='credito' && !v.pagado && dias>30) ? 'row-alert' : ''}">
+      <td style="padding-left:14px">${nombreProducto(producto)}${v.talla?' '+v.talla+(v.tipoParrilla==='plus'?' (Plus)':' (Estándar)'):''}${v.medida?' '+v.medida:''}${v.observaciones?`<br><span style="font-size:10px;color:var(--ink-soft);font-style:italic;">${v.observaciones}</span>`:''}</td>
       <td class="num">${fmt(v.cmVendidos)} ${esUnidades?'un.':'cm'}</td>
       <td class="num">${fmtMoney(v.total)}</td>
       <td>${estado}</td>
-      <td>${remisionBtn}${marcarBtn}${deshacerBtn}${editarBtn}${myRole==='admin' ? `<button class="del-btn" data-del-col="ventas" data-id="${v.id}">✕</button>` : ''}</td>
+      <td>${marcarBtn}${deshacerBtn}${editarBtn}${myRole==='admin' ? `<button class="del-btn" data-del-col="ventas" data-id="${v.id}">✕</button>` : ''}</td>
     </tr>${filaEdicion}`;
+  });
+  // Una remisión = un bloque, con todos sus productos debajo
+  const gruposRem = new Map();
+  state.ventas.forEach(v=>{ const k = v.numeroRemision ? 'R'+v.numeroRemision : v.id; if(!gruposRem.has(k)) gruposRem.set(k, []); gruposRem.get(k).push(v); });
+  let ventaRows = [...gruposRem.values()].map(g=>{
+    const v = g[0];
+    const total = g.reduce((a,x)=>a+Number(x.total||0),0);
+    return `<tr style="background:var(--blue-bg)">
+      <td colspan="4"><b>${v.numeroRemision||'Sin número'}</b> · ${v.fecha} · <b>${v.cliente}</b><br>
+        <span style="font-size:11px">${g.length} producto${g.length>1?'s':''} · <b>${fmtMoney(total)}</b> · ${v.formaPago==='credito'?'Fiado':'Contado'}</span></td>
+      <td><button class="del-btn" data-remision="${v.id}" title="Imprimir remisión" style="color:var(--blue);">🖨</button></td></tr>`
+      + g.map(x=>filaDeVenta[x.id]).join('');
   }).join('');
   if(!ventaRows) ventaRows = `<tr><td colspan="5" class="empty">Sin ventas registradas aún</td></tr>`;
 
@@ -2977,7 +2990,7 @@ function renderVentas(){
   const totalCarritoVenta = carritoVenta.reduce((a,it)=>a+it.total,0);
   const carritoVentaHtml = carritoVenta.length ? `
       <div class="full" style="border:1px solid var(--line); border-radius:6px; padding:8px; background:var(--paper);">
-        <div style="font-weight:700; font-size:12px; margin-bottom:6px;">🧾 Artículos en esta remisión (${carritoVenta.length})</div>
+        <div style="font-weight:700; font-size:12px; margin-bottom:6px;">🧾 Lleva ${carritoVenta.length} producto${carritoVenta.length>1?'s':''}</div>
         <table><thead><tr><th>Cant.</th><th>Detalle</th><th>V. unit.</th><th>Valor</th><th></th></tr></thead><tbody>
         ${carritoVenta.map((it,i)=>`<tr><td class="num">${fmt(it.cmVendidos)} ${it.unidadTxt}</td><td>${it.detalle}</td><td class="num">${fmtMoney(it.precioPorCm)}</td><td class="num">${fmtMoney(it.total)}</td><td><button class="del-btn" data-quitar-item-venta="${i}" title="Quitar">✕</button></td></tr>`).join('')}
         <tr><td colspan="3" style="text-align:right; font-weight:700;">TOTAL</td><td class="num" style="font-weight:700;">${fmtMoney(totalCarritoVenta)}</td><td></td></tr>
@@ -3016,9 +3029,26 @@ function renderVentas(){
 
   const formHtml = canEdit ? `
   <div class="card">
-    <div class="card-title">Registrar Venta</div>
-    <div class="card-desc">Elige producto, cantidad y precio y toca "+ Agregar artículo". Repite con cada referencia (colchones, parrillas, etc.) y al final toca "Registrar remisión": todo queda en una sola remisión. ¿No ves tu cliente? Créalo en la pestaña "Clientes".</div>
+    <div class="card-title">Nueva remisión</div>
     <div class="form-grid">
+      <div class="full"><label>1. Cliente</label>
+        <select id="v-cliente">${clienteOptions || '<option value="">Agrega un cliente primero</option>'}</select>
+      </div>
+      <div><label>Fecha</label><input id="v-fecha" type="date" value="${ventaCab.fecha || todayISO()}"></div>
+      <div>
+        <label>¿Cómo paga?</label>
+        <select id="v-forma">
+          <option value="efectivo" ${ventaCab.forma!=='credito'?'selected':''}>Contado</option>
+          <option value="credito" ${ventaCab.forma==='credito'?'selected':''}>Fiado</option>
+        </select>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">2. Productos de esta remisión</div>
+    <div class="card-desc">Agrega todos los productos que lleva el cliente. Todos salen en la misma remisión.</div>
+    <div class="form-grid">
+      ${carritoVentaHtml || `<div class="full empty" style="padding:8px 0">Aún no has agregado productos</div>`}
       <div class="full"><label>Producto</label>
         <select id="v-producto">
           <option value="casata" ${!esParrillaForm && ventaProducto==='casata'?'selected':''}>Casata</option>
@@ -3039,23 +3069,15 @@ function renderVentas(){
       <div><label>Talla</label><select id="v-talla">${tallaOptionsVenta}</select></div>` : ''}
       ${esMedidaForm ? `<div class="full"><label>Medida</label><select id="v-medida">${medidaOptionsVenta}</select></div>` : ''}
       ${esMaterialForm ? `<div class="full"><label>Material</label><select id="v-material">${materialOptionsVenta || '<option value="">No hay materiales cargados</option>'}</select></div>` : ''}
-      <div class="full"><label>Cliente</label>
-        <select id="v-cliente">${clienteOptions || '<option value="">Agrega un cliente primero</option>'}</select>
-      </div>
-      <div><label>Fecha</label><input id="v-fecha" type="date" value="${ventaCab.fecha || todayISO()}"></div>
-      <div><label>${esMaterialForm ? `Cantidad vendida (${ventaMaterialSel ? (state.materiales.find(m=>m.nombre===ventaMaterialSel)||{}).unidad||'kg' : 'kg/ml'})` : (esUnidadesForm?'Unidades vendidas':'Cm vendidos')}</label><input id="v-cm" type="number" step="any"></div>
-      <div><label>${esMaterialForm ? 'Precio por unidad ($)' : (esUnidadesForm?'Precio por unidad ($)':'Precio por cm ($)')}</label><input id="v-precio" type="number" step="any" value="${precioAuto}"></div>
-      <div>
-        <label>Forma de pago</label>
-        <select id="v-forma">
-          <option value="efectivo" ${ventaCab.forma!=='credito'?'selected':''}>Efectivo</option>
-          <option value="credito" ${ventaCab.forma==='credito'?'selected':''}>Crédito</option>
-        </select>
-      </div>
-      <div class="full"><label>Observaciones (opcional)</label><input id="v-obs" value="${(ventaCab.obs||'').replace(/"/g,'&quot;')}" placeholder="Ej: entregar en la tarde, cliente pidió factura"></div>
-      <button class="export-btn" id="v-add-item" style="grid-column:1/-1;">+ Agregar este artículo a la remisión</button>
-      ${carritoVentaHtml}
-      <button class="add-btn" id="v-add">✔ Registrar remisión${carritoVenta.length?` (${carritoVenta.length} artículo${carritoVenta.length>1?'s':''})`:''}</button>
+      <div><label>${esMaterialForm ? `Cantidad (${ventaMaterialSel ? (state.materiales.find(m=>m.nombre===ventaMaterialSel)||{}).unidad||'kg' : 'kg/ml'})` : (esUnidadesForm?'Cantidad':'Cm')}</label><input id="v-cm" type="number" step="any" inputmode="decimal"></div>
+      <div><label>${esUnidadesForm || esMaterialForm ? 'Precio unidad ($)' : 'Precio por cm ($)'}</label><input id="v-precio" type="number" step="any" inputmode="numeric" value="${precioAuto}"></div>
+      <button class="export-btn" id="v-add-item" style="grid-column:1/-1;font-weight:700">＋ Agregar a la remisión</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="form-grid">
+      <div class="full"><label>Observaciones (opcional)</label><input id="v-obs" value="${(ventaCab.obs||'').replace(/"/g,'&quot;')}" placeholder="Ej: entregar en la tarde"></div>
+      <button class="add-btn" id="v-add" style="grid-column:1/-1">✔ Guardar remisión${carritoVenta.length?` · ${carritoVenta.length} producto${carritoVenta.length>1?'s':''} · ${fmtMoney(totalCarritoVenta)}`:''}</button>
     </div>
   </div>` : '';
 
@@ -3070,8 +3092,8 @@ function renderVentas(){
   ${formHtml}
 
   <div class="card">
-    <div class="card-title">Historial de Ventas</div>
-    <table><thead><tr><th>Fecha/Cliente</th><th>Cm</th><th>Total</th><th>Estado</th><th></th></tr></thead>
+    <div class="card-title">Remisiones</div>
+    <table><thead><tr><th>Producto</th><th>Cant.</th><th>Valor</th><th>Estado</th><th></th></tr></thead>
     <tbody>${ventaRows}</tbody></table>
   </div>`;
 }
@@ -5869,7 +5891,10 @@ function attachHandlers(){
       carritoVenta = [];
       ventaCab.obs = '';
       render();
-      alert(`Remisión ${numeroRemision} registrada con ${items.length} artículo${items.length>1?'s':''}.`);
+      if(confirm(`Remisión ${numeroRemision} guardada con ${items.length} producto${items.length>1?'s':''}. ¿La imprimes ahora?`)){
+        const una = state.ventas.find(v=>v.numeroRemision===numeroRemision) || {cliente, fecha, formaPago, numeroRemision, observaciones, ...items[0]};
+        try{ generarRemisionPDF(una); }catch(e){ alert('No se pudo generar la remisión: ' + e.message); }
+      }
     }catch(e){ alert('No se pudo registrar la venta: ' + e.message); vAdd.disabled = false; }
   };
 
