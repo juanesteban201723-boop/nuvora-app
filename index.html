@@ -474,21 +474,26 @@ const LEGACY_TABS = [
 // Menú simplificado: 7 pestañas principales + "Más" (pantallas antiguas, sin borrar datos)
 const ALL_TABS = [
   {id:'inicio', label:'Inicio'},
-  {id:'ventas', label:'Vender'},
-  {id:'inventario', label:'Comprar'},
+  {id:'ventas', label:'Vendí'},
+  {id:'inventario', label:'Compré'},
+  {id:'cuentas', label:'Cuentas'},
+];
+// Pantallas que antes eran pestañas y ahora están dentro de "Más"
+const SECUNDARIAS = [
   {id:'producir', label:'Producir'},
   {id:'inventarioGeneral', label:'Inventario'},
-  {id:'clientes', label:'Clientes'},
   {id:'informes', label:'Informes'},
+  {id:'clientes', label:'Clientes (detalle)'},
 ];
 // Qué pantallas antiguas cubre cada pestaña nueva (para permisos ya guardados)
 const TAB_EQUIV = {
   inicio:['dashboard','finanzas'], ventas:['ventas'], inventario:['inventario'],
   producir:['produccion','produccionParrillas','produccionEnsamblador','formulas'],
   inventarioGeneral:['materiales','inventarioProducto'],
-  clientes:['contactos','cartera','consolidacion'], informes:['reportes','historico','finanzas']
+  clientes:['contactos','cartera','consolidacion'], informes:['reportes','historico','finanzas'],
+  cuentas:['contactos','cartera','consolidacion','clientes']
 };
-const LEGACY_IDS = LEGACY_TABS.map(t=>t.id).concat(['usuarios']);
+const LEGACY_IDS = LEGACY_TABS.map(t=>t.id).concat(['usuarios'], SECUNDARIAS.map(t=>t.id));
 function esPestanaLegacy(id){ return LEGACY_IDS.includes(id) && !ALL_TABS.some(t=>t.id===id); }
 function tienePermiso(id){
   if(myRole==='admin') return true;
@@ -505,7 +510,7 @@ function getTabsForCurrentUser(){
   if(myRole==='inventario') return [{id:'inventario', label:'Comprar'}];
   if(myRole==='administrativo'){
     const t = ALL_TABS.filter(t=>tienePermiso(t.id));
-    if(legacyPermitidas().length) t.push({id:'mas', label:'Más ⋯'});
+    if(legacyPermitidas().length || SECUNDARIAS.some(x=>tienePermiso(x.id))) t.push({id:'mas', label:'Más ⋯'});
     return t;
   }
   return [];
@@ -1141,55 +1146,287 @@ function seg(nombreVar, opciones, actual){
 // ---------------- INICIO ----------------
 function renderInicio(){
   const mes = mesActual();
-  const r = resultadoMes(mes);
-  const gano = r.ganancia >= 0;
-  const valorMP = valorInventarioTotal();
-  const pt = productoTerminadoLista();
-  const valorPT = pt.reduce((s,f)=>s+f.valor,0);
-  const unidadesPT = pt.filter(f=>f.unidad==='un.').reduce((s,f)=>s+Math.max(0,f.cant),0);
-  const clientes = resumenClientes();
-  const meDeben = clientes.reduce((s,c)=>s+c.debe,0);
+  const delMes = x => (x.fecha||'').startsWith(mes);
+  const vendiMes = state.ventas.filter(delMes).reduce((s,v)=>s+Number(v.total||0),0);
+  const fiadoMes = state.ventas.filter(v=>delMes(v) && v.formaPago==='credito').reduce((s,v)=>s+Number(v.total||0),0);
+  const compreMes = state.entradas.filter(delMes).reduce((s,e)=>s+costoTotalEntrada(e),0);
+  const meDeben = ventasConSaldoPendiente().reduce((s,v)=>s+saldoPendiente(v),0);
   const leDebo = totalDebemosProveedores();
-  const deudores = clientes.filter(c=>c.debe>0).sort((a,b)=>b.debe-a.debe).slice(0,5);
+  const r = resultadoMes(mes);
   const alertas = state.materiales.filter(m=>stockMaterial(m.nombre) < Number(m.stockMinimo||0));
 
-  const deudoresHtml = deudores.length ? deudores.map(c=>`<tr class="goto" data-goto="clientes">
-      <td>${c.nombre}</td><td class="num neg">${fmtMoney(c.debe)}</td></tr>`).join('')
-    : `<tr><td class="empty">Nadie te debe. 👌</td></tr>`;
+  const movs = movimientosRecientes(25).map(m=>`<tr>
+      <td style="white-space:nowrap">${m.fecha.slice(5)}</td>
+      <td>${m.icono} <b>${m.verbo}</b> ${m.quien ? (m.tipo==='venta'?'a ':m.tipo==='compra'?'a ':'') + esc(m.quien) : ''}${m.detalle?`<br><span style="font-size:10.5px;color:var(--ink-soft)">${esc(m.detalle)}</span>`:''}</td>
+      <td class="num" style="font-weight:700">${fmtMoney(m.monto)}${m.tag?`<br>${m.tag}`:''}</td></tr>`).join('')
+    || `<tr><td class="empty">Aún no hay movimientos</td></tr>`;
 
   return `
-  <div class="hero-card ${gano?'':'perdida'} goto" data-goto="informes">
-    <div class="label">Resultado de ${nombreMes(mes)}</div>
-    <div class="amount">${gano?'':'−'}${fmtMoney(Math.abs(r.ganancia))}</div>
-    <div class="limit">${gano ? 'Vas ganando este mes' : 'Vas perdiendo este mes'}</div>
-    <div class="hero-sub"><span>Ventas ${fmtMoney(r.ventas)}</span><span>Costo ${fmtMoney(r.costo)}</span><span>Gastos ${fmtMoney(r.gastos)}</span></div>
-  </div>
-  ${r.sinCosto ? `<div class="alert-banner">⚠ ${r.sinCosto} renglón(es) de venta de este mes no tienen costo en la fórmula, así que la ganancia sale más alta de lo real.</div>` : ''}
-
   <div class="balance-grid">
-    <div class="balance-card goto" data-goto="inventarioGeneral" data-inv="materia">
-      <div class="label">Materia prima</div><div class="val">${fmtMoney(valorMP)}</div>
-      <div class="hint">${state.materiales.length} materiales</div></div>
-    <div class="balance-card goto" data-goto="inventarioGeneral" data-inv="producto">
-      <div class="label">Producto terminado</div><div class="val">${fmtMoney(valorPT)}</div>
-      <div class="hint">${fmt(unidadesPT)} unidades + ${fmt(Math.max(0,stockCasataTerminada()))} cm casata</div></div>
-    <div class="balance-card goto" data-goto="clientes">
-      <div class="label">Te deben clientes</div><div class="val neg">${fmtMoney(meDeben)}</div>
-      <div class="hint">${clientes.filter(c=>c.debe>0).length} clientes</div></div>
-    <div class="balance-card">
-      <div class="label">Debes a proveedores</div><div class="val">${fmtMoney(leDebo)}</div>
-      <div class="hint">compras a crédito</div></div>
+    <div class="balance-card goto" data-goto="ventas">
+      <div class="label">Vendí en ${nombreMes(mes)}</div><div class="val">${fmtMoney(vendiMes)}</div>
+      <div class="hint">${fiadoMes>0 ? fmtMoney(fiadoMes)+' fiado' : 'todo de contado'}</div></div>
+    <div class="balance-card goto" data-goto="inventario">
+      <div class="label">Compré en ${nombreMes(mes)}</div><div class="val">${fmtMoney(compreMes)}</div>
+      <div class="hint">materia prima</div></div>
+    <div class="balance-card goto" data-goto="cuentas" data-cuentas="medeben">
+      <div class="label">Me deben</div><div class="val neg">${fmtMoney(meDeben)}</div>
+      <div class="hint">toca para ver quién</div></div>
+    <div class="balance-card goto" data-goto="cuentas" data-cuentas="ledebo">
+      <div class="label">Debo</div><div class="val">${fmtMoney(leDebo)}</div>
+      <div class="hint">compras fiadas</div></div>
   </div>
-
-  <div class="card">
-    <div class="card-title">Quién te debe más</div>
-    <table><tbody>${deudoresHtml}</tbody></table>
-  </div>
+  <div class="card-desc goto" data-goto="informes" style="padding:0 2px 10px;cursor:pointer">
+    ${r.ganancia>=0 ? 'Este mes vas ganando' : 'Este mes vas perdiendo'} <b>${fmtMoney(Math.abs(r.ganancia))}</b> ›</div>
 
   ${alertas.length ? `<div class="alert-banner goto" data-goto="inventarioGeneral" data-inv="materia">⚠ Material bajo el mínimo:
       <div class="alert-list">${alertas.map(m=>`${m.nombre} (${fmt(stockMaterial(m.nombre))} ${m.unidad||'kg'})`).join(' · ')}</div></div>` : ''}
 
+  <div class="card">
+    <div class="card-title">Lo último que pasó</div>
+    <table><tbody>${movs}</tbody></table>
+  </div>
+
   ${renderBuscarRemision()}`;
+}
+
+// ---------------- MOVIMIENTOS (ventas, compras, abonos y pagos juntos) ----------------
+function esc(t){ return String(t==null?'':t).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function tagPago(credito){ return credito ? `<span style="color:var(--red);font-size:10.5px;font-weight:600">Fiado</span>` : `<span class="tag-ok">Contado</span>`; }
+function agrupar(lista, claveFn){
+  const g = new Map();
+  lista.forEach(x=>{ const k = claveFn(x); if(!g.has(k)) g.set(k, []); g.get(k).push(x); });
+  return [...g.values()];
+}
+function detalleVenta(v){
+  let n = nombreProducto(v.producto||'casata', v.material);
+  if(v.talla) n += ' ' + v.talla; if(v.medida) n += ' ' + v.medida;
+  return `${fmt(v.cmVendidos)} ${esProductoUnidades(v.producto||'casata')?'':'cm '}${n}`;
+}
+function movimientosRecientes(n){
+  const out = [];
+  agrupar(state.ventas, v=>v.numeroRemision ? 'R'+v.numeroRemision : v.id).forEach(g=>{
+    const v = g[0];
+    out.push({tipo:'venta', fecha:v.fecha||'', icono:'🟢', verbo:'Vendí', quien:v.cliente,
+      detalle:(v.numeroRemision?v.numeroRemision+' · ':'') + g.map(detalleVenta).join(', '),
+      monto:g.reduce((s,x)=>s+Number(x.total||0),0), tag:tagPago(v.formaPago==='credito')});
+  });
+  agrupar(state.entradas, e=>e.numeroRecibido ? 'C'+e.numeroRecibido+'|'+e.fecha : e.id).forEach(g=>{
+    const e = g[0];
+    out.push({tipo:'compra', fecha:e.fecha||'', icono:'🔵', verbo:'Compré', quien:e.proveedor||'',
+      detalle:g.map(x=>`${fmt(x.cantidad)} ${x.unidad||''} ${x.material}`).join(', '),
+      monto:g.reduce((s,x)=>s+costoTotalEntrada(x),0), tag:tagPago(e.formaPago==='credito')});
+  });
+  agrupar(state.abonos, a=>normalizarNombre(a.cliente)+'|'+a.fecha+'|'+(a.observaciones||'')).forEach(g=>{
+    const a = g[0];
+    out.push({tipo:'abono', fecha:a.fecha||'', icono:'💵', verbo:`${a.cliente} me abonó`, quien:'',
+      detalle:a.observaciones||'', monto:g.reduce((s,x)=>s+Number(x.monto||0),0)});
+  });
+  agrupar(state.pagosProveedor, p=>normalizarNombre(p.proveedor)+'|'+p.fecha+'|'+(p.observaciones||'')).forEach(g=>{
+    const p = g[0];
+    out.push({tipo:'pago', fecha:p.fecha||'', icono:'📤', verbo:`Le aboné a ${p.proveedor}`, quien:'',
+      detalle:p.observaciones||'', monto:g.reduce((s,x)=>s+Number(x.monto||0),0)});
+  });
+  return out.sort((a,b)=>b.fecha.localeCompare(a.fecha)).slice(0,n);
+}
+
+// ---------------- CUENTAS ----------------
+let cuentasVista = 'medeben';   // medeben | ledebo | cruces
+let cuentasPersona = null;      // nombre normalizado de la persona abierta
+let cuentasFiltro = '';
+
+function nombreMasUsado(nombres){
+  const c = {}; nombres.forEach(n=>{ c[n]=(c[n]||0)+1; });
+  return Object.keys(c).sort((a,b)=>c[b]-c[a])[0] || '';
+}
+// Por persona: lo fiado que me deben y los abonos
+function cuentasClientes(){
+  const g = {};
+  state.ventas.filter(v=>v.formaPago==='credito').forEach(v=>{
+    const k = normalizarNombre(v.cliente); if(!k) return;
+    if(!g[k]) g[k] = {clave:k, nombres:[], ventas:[], abonos:[], debe:0};
+    g[k].nombres.push(v.cliente); g[k].ventas.push(v); g[k].debe += saldoPendiente(v);
+  });
+  state.abonos.forEach(a=>{ const k = normalizarNombre(a.cliente); if(g[k]) g[k].abonos.push(a); });
+  Object.values(g).forEach(x=>{ x.nombre = nombreMasUsado(x.nombres); });
+  return g;
+}
+// Por persona: lo que compré fiado y lo que le he pagado
+function cuentasProveedores(){
+  const g = {};
+  state.entradas.filter(e=>e.formaPago==='credito').forEach(e=>{
+    const k = normalizarNombre(e.proveedor||'(sin nombre)');
+    if(!g[k]) g[k] = {clave:k, nombres:[], compras:[], pagos:[], debo:0};
+    g[k].nombres.push(e.proveedor||'(sin nombre)'); g[k].compras.push(e); g[k].debo += saldoPendienteCompra(e);
+  });
+  state.pagosProveedor.forEach(p=>{ const k = normalizarNombre(p.proveedor); if(g[k]) g[k].pagos.push(p); });
+  Object.values(g).forEach(x=>{ x.nombre = nombreMasUsado(x.nombres); });
+  return g;
+}
+
+function renderCuentas(){
+  const ops = [{id:'medeben',label:'Me deben'},{id:'ledebo',label:'Debo'},{id:'cruces',label:'Cruce de cuentas'}];
+  const cli = cuentasClientes(), prov = cuentasProveedores();
+  let cuerpo;
+  if(cuentasPersona && cuentasVista==='medeben' && cli[cuentasPersona]) cuerpo = renderCuentaCliente(cli[cuentasPersona], prov[cuentasPersona]);
+  else if(cuentasPersona && cuentasVista==='ledebo' && prov[cuentasPersona]) cuerpo = renderCuentaProveedor(prov[cuentasPersona], cli[cuentasPersona]);
+  else if(cuentasVista==='cruces') cuerpo = renderCruces(cli, prov);
+  else {
+    const esCli = cuentasVista==='medeben';
+    const lista = Object.values(esCli ? cli : prov)
+      .map(x=>({clave:x.clave, nombre:x.nombre, saldo: esCli ? x.debe : x.debo}))
+      .sort((a,b)=> b.saldo-a.saldo || a.nombre.localeCompare(b.nombre));
+    const total = lista.reduce((s,x)=>s+x.saldo,0);
+    const filas = lista.map(x=>`<tr class="goto" data-cta-persona="${esc(x.clave)}" data-cta-row="${esc(x.clave)}" style="cursor:pointer${x.saldo>0?'':';opacity:.55'}">
+        <td>${esc(x.nombre)}</td>
+        <td class="num ${x.saldo>0&&esCli?'neg':''}" style="font-weight:700">${x.saldo>0 ? fmtMoney(x.saldo) : 'Al día'}</td>
+        <td style="width:14px;color:var(--ink-soft)">›</td></tr>`).join('');
+    cuerpo = `<div class="value-card"><div class="name">${esCli ? 'Me deben en total' : 'Debo en total'}</div><div class="amount">${fmtMoney(total)}</div></div>
+      <div class="card">
+        <div class="inf-filtro"><input id="cta-buscar" placeholder="Buscar persona…" value="${esc(cuentasFiltro)}" style="flex:1"></div>
+        <table><tbody>${filas || `<tr><td class="empty">${esCli ? 'No has vendido fiado todavía' : 'No has comprado fiado todavía'}</td></tr>`}</tbody></table>
+        <div class="card-desc">Toca una persona para ver lo que ${esCli ? 'te debe y lo que te ha abonado' : 'le debes y lo que le has pagado'}, y para registrar un abono.</div>
+      </div>`;
+  }
+  return seg('cuentasVista', ops, cuentasVista) + cuerpo;
+}
+
+function renderCuentaCliente(c, comoProv){
+  const ventas = [...c.ventas].sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||''));
+  const filasV = ventas.map(v=>{ const s = saldoPendiente(v); return `<tr>
+      <td style="white-space:nowrap">${v.fecha}${v.numeroRemision?`<br><span style="font-size:10.5px;color:var(--ink-soft)">${v.numeroRemision}</span>`:''}</td>
+      <td>${esc(detalleVenta(v))}</td>
+      <td class="num">${fmtMoney(v.total)}</td>
+      <td class="num ${s>0?'neg':''}" style="font-weight:700">${s>0?fmtMoney(s):'✓'}</td></tr>`; }).join('');
+  const abonos = agrupar(c.abonos, a=>a.fecha+'|'+(a.observaciones||''))
+    .map(g=>({fecha:g[0].fecha, obs:g[0].observaciones||'', monto:g.reduce((s,x)=>s+Number(x.monto||0),0)}))
+    .sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||''));
+  const totAbonos = abonos.reduce((s,a)=>s+a.monto,0);
+  const filasA = abonos.map(a=>`<tr><td>${a.fecha}</td><td>${esc(a.obs)}</td><td class="num" style="font-weight:700">${fmtMoney(a.monto)}</td></tr>`).join('');
+  const puede = myRole==='admin' || myRole==='administrativo';
+  return `<div class="crumb"><button class="export-btn" data-cta-volver>← Me deben</button></div>
+    <div class="value-card"><div class="name">${esc(c.nombre)} te debe</div><div class="amount">${fmtMoney(c.debe)}</div></div>
+    ${comoProv && comoProv.debo>0 ? `<div class="alert-banner goto" data-goto="cuentas" data-cuentas="cruces">Tú también le debes ${fmtMoney(comoProv.debo)} — ver cruce de cuentas ›</div>` : ''}
+    ${puede && c.debe>0 ? `<div class="card"><div class="card-title">Registrar abono</div>
+      <div class="form-grid">
+        <div><label>¿Cuánto abonó?</label><input id="cta-monto" type="number" inputmode="numeric" placeholder="$"></div>
+        <div><label>Nota (opcional)</label><input id="cta-obs" placeholder="Ej: transferencia"></div>
+        <button class="add-btn" id="cta-abonar" data-nombre="${esc(c.nombre)}" style="grid-column:1/-1">Guardar abono</button>
+      </div></div>` : ''}
+    <div class="card"><div class="card-title">Abonos (${fmtMoney(totAbonos)})</div>
+      <table><tbody>${filasA || '<tr><td class="empty">Aún no ha abonado</td></tr>'}</tbody></table></div>
+    <div class="card"><div class="card-title">Lo que le vendí fiado</div>
+      <table><thead><tr><th>Fecha</th><th>Qué</th><th class="num">Valor</th><th class="num">Debe</th></tr></thead>
+      <tbody>${filasV}</tbody></table></div>`;
+}
+
+function renderCuentaProveedor(p, comoCli){
+  const compras = [...p.compras].sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||''));
+  const filasC = compras.map(e=>{ const s = saldoPendienteCompra(e); return `<tr>
+      <td style="white-space:nowrap">${e.fecha}</td>
+      <td>${fmt(e.cantidad)} ${esc(e.unidad||'')} ${esc(e.material)}</td>
+      <td class="num">${fmtMoney(costoTotalEntrada(e))}</td>
+      <td class="num" style="font-weight:700">${s>0?fmtMoney(s):'✓'}</td></tr>`; }).join('');
+  const pagos = agrupar(p.pagos, x=>x.fecha+'|'+(x.observaciones||''))
+    .map(g=>({fecha:g[0].fecha, obs:g[0].observaciones||'', monto:g.reduce((s,x)=>s+Number(x.monto||0),0)}))
+    .sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||''));
+  const totPagos = pagos.reduce((s,a)=>s+a.monto,0);
+  const filasP = pagos.map(a=>`<tr><td>${a.fecha}</td><td>${esc(a.obs)}</td><td class="num" style="font-weight:700">${fmtMoney(a.monto)}</td></tr>`).join('');
+  const puede = myRole==='admin' || myRole==='administrativo';
+  return `<div class="crumb"><button class="export-btn" data-cta-volver>← Debo</button></div>
+    <div class="value-card"><div class="name">Le debes a ${esc(p.nombre)}</div><div class="amount">${fmtMoney(p.debo)}</div></div>
+    ${comoCli && comoCli.debe>0 ? `<div class="alert-banner goto" data-goto="cuentas" data-cuentas="cruces">${esc(p.nombre)} también te debe ${fmtMoney(comoCli.debe)} — ver cruce de cuentas ›</div>` : ''}
+    ${puede && p.debo>0 ? `<div class="card"><div class="card-title">Registrar pago</div>
+      <div class="form-grid">
+        <div><label>¿Cuánto le pagaste?</label><input id="cta-monto" type="number" inputmode="numeric" placeholder="$"></div>
+        <div><label>Nota (opcional)</label><input id="cta-obs" placeholder="Ej: transferencia"></div>
+        <button class="add-btn" id="cta-pagar" data-nombre="${esc(p.nombre)}" style="grid-column:1/-1">Guardar pago</button>
+      </div></div>` : ''}
+    <div class="card"><div class="card-title">Pagos que le he hecho (${fmtMoney(totPagos)})</div>
+      <table><tbody>${filasP || '<tr><td class="empty">Aún no le has pagado</td></tr>'}</tbody></table></div>
+    <div class="card"><div class="card-title">Lo que le compré fiado</div>
+      <table><thead><tr><th>Fecha</th><th>Qué</th><th class="num">Valor</th><th class="num">Debo</th></tr></thead>
+      <tbody>${filasC}</tbody></table></div>`;
+}
+
+function renderCruces(cli, prov){
+  const filas = Object.keys(cli).filter(k=>prov[k] && (cli[k].debe>0 || prov[k].debo>0)).map(k=>{
+    const meDebe = cli[k].debe, leDebo = prov[k].debo, neto = meDebe - leDebo;
+    return `<tr><td>${esc(cli[k].nombre)}</td>
+      <td class="num">${fmtMoney(meDebe)}</td><td class="num">${fmtMoney(leDebo)}</td>
+      <td class="num" style="font-weight:700">${neto===0 ? 'A paz y salvo' : neto>0 ? `<span class="neg">Te debe ${fmtMoney(neto)}</span>` : `Le debes ${fmtMoney(-neto)}`}</td></tr>`;
+  }).join('');
+  const consolidar = (myRole==='admin' || myPermisos.includes('consolidacion'))
+    ? `<button class="export-btn" data-goto="consolidacion" style="margin-top:8px">Hacer el cruce (consolidación) ›</button>` : '';
+  return `<div class="card"><div class="card-title">Personas a las que les vendo y les compro</div>
+    <div class="card-desc">Aquí solo se ve cómo quedaría la cuenta si se cruzara. Las cuentas de "Me deben" y "Debo" no cambian hasta que hagas el cruce.</div>
+    <div style="overflow-x:auto"><table><thead><tr><th>Persona</th><th class="num">Me debe</th><th class="num">Le debo</th><th class="num">Cruzado</th></tr></thead>
+    <tbody>${filas || '<tr><td colspan="4" class="empty">Nadie tiene cuentas cruzadas</td></tr>'}</tbody></table></div>
+    ${consolidar}</div>`;
+}
+
+function attachHandlersCuentas(){
+  document.querySelectorAll('[data-cta-persona]').forEach(el=>{
+    el.onclick = ()=>{ cuentasPersona = el.getAttribute('data-cta-persona'); render(); window.scrollTo(0,0); };
+  });
+  document.querySelectorAll('[data-cta-volver]').forEach(el=>{
+    el.onclick = ()=>{ cuentasPersona = null; render(); window.scrollTo(0,0); };
+  });
+  const buscar = document.getElementById('cta-buscar');
+  if(buscar){
+    const aplicar = ()=>{
+      cuentasFiltro = buscar.value;
+      const t = normalizarNombre(buscar.value);
+      document.querySelectorAll('[data-cta-row]').forEach(r=>{ r.style.display = !t || r.getAttribute('data-cta-row').includes(t) ? '' : 'none'; });
+    };
+    buscar.oninput = aplicar; aplicar();
+  }
+  const leerMonto = (saldo)=>{
+    const monto = Number(document.getElementById('cta-monto').value);
+    if(!monto || monto<=0){ alert('Escribe el valor.'); return null; }
+    if(monto > saldo + 0.5 && !confirm(`El valor (${fmtMoney(monto)}) es mayor que lo pendiente (${fmtMoney(saldo)}). Solo se aplicará ${fmtMoney(saldo)}. ¿Seguir?`)) return null;
+    return Math.min(monto, saldo);
+  };
+  const btnAbono = document.getElementById('cta-abonar');
+  if(btnAbono) btnAbono.onclick = async ()=>{
+    const c = cuentasClientes()[cuentasPersona]; if(!c) return;
+    const monto = leerMonto(c.debe); if(monto===null) return;
+    const observaciones = document.getElementById('cta-obs').value.trim();
+    btnAbono.disabled = true;
+    try{
+      const pendientes = c.ventas.filter(v=>saldoPendiente(v)>0).sort((a,b)=>(a.fecha||'').localeCompare(b.fecha||''));
+      let restante = monto; const fecha = todayISO();
+      for(const venta of pendientes){
+        if(restante<=0) break;
+        const saldo = saldoPendiente(venta);
+        const aplicar = Math.min(restante, saldo);
+        await db.collection('abonos').add({ventaId:venta.id, cliente:venta.cliente, fecha, monto:aplicar, observaciones});
+        if(saldo - aplicar <= 0) await db.collection('ventas').doc(venta.id).update({pagado:true});
+        restante -= aplicar;
+      }
+      await db.collection('cuadreCaja').add({fecha, tipo:'Ingreso', concepto:`Abono de ${c.nombre}`, monto});
+      alert(`Abono de ${fmtMoney(monto)} registrado.`);
+    }catch(e){ alert('No se pudo registrar el abono: ' + e.message); btnAbono.disabled = false; }
+  };
+  const btnPago = document.getElementById('cta-pagar');
+  if(btnPago) btnPago.onclick = async ()=>{
+    const p = cuentasProveedores()[cuentasPersona]; if(!p) return;
+    const monto = leerMonto(p.debo); if(monto===null) return;
+    const observaciones = document.getElementById('cta-obs').value.trim();
+    btnPago.disabled = true;
+    try{
+      const pendientes = p.compras.filter(e=>saldoPendienteCompra(e)>0).sort((a,b)=>(a.fecha||'').localeCompare(b.fecha||''));
+      let restante = monto; const fecha = todayISO();
+      for(const entrada of pendientes){
+        if(restante<=0) break;
+        const aplicar = Math.min(restante, saldoPendienteCompra(entrada));
+        await db.collection('pagosProveedor').add({entradaId:entrada.id, proveedor:entrada.proveedor||p.nombre, fecha, monto:aplicar, observaciones});
+        restante -= aplicar;
+      }
+      await db.collection('cuadreCaja').add({fecha, tipo:'Salida', concepto:`Pago a proveedor: ${p.nombre}`, monto});
+      alert(`Pago de ${fmtMoney(monto)} registrado.`);
+    }catch(e){ alert('No se pudo registrar el pago: ' + e.message); btnPago.disabled = false; }
+  };
 }
 
 // ---------------- PRODUCIR ----------------
@@ -1362,7 +1599,10 @@ function initInformesChart(){
 
 // ---------------- MÁS (pantallas anteriores) ----------------
 function renderMas(){
-  return `<div class="card"><div class="card-title">Otras pantallas</div>
+  const sec = SECUNDARIAS.filter(t=>tienePermiso(t.id));
+  return (sec.length ? `<div class="card"><div class="card-title">Producción, inventario e informes</div>
+    <div class="mas-grid" style="padding:0 16px 16px">${sec.map(t=>`<button data-goto="${t.id}">${t.label}</button>`).join('')}</div></div>` : '')
+  + `<div class="card"><div class="card-title">Otras pantallas</div>
     <div class="card-desc">Las pantallas anteriores siguen aquí con todos sus datos, por si las necesitas.</div>
     <div class="mas-grid" style="padding:0 16px 16px">${legacyPermitidas().filter(t=>!['ventas','inventario'].includes(t.id))
       .map(t=>`<button data-goto="${t.id}">${t.label}</button>`).join('')}</div></div>`;
@@ -1377,6 +1617,7 @@ function attachHandlersNuevos(){
       if(n==='producirVista') producirVista = v;
       if(n==='invVista') invVista = v;
       if(n==='clientesVista') clientesVista = v;
+      if(n==='cuentasVista'){ cuentasVista = v; cuentasPersona = null; }
       render(); window.scrollTo(0,0);
     };
   });
@@ -1385,6 +1626,8 @@ function attachHandlersNuevos(){
       const inv = el.getAttribute('data-inv');
       if(inv) invVista = inv;
       if(el.getAttribute('data-goto')==='clientes') clientesVista = 'resumen';
+      const cv = el.getAttribute('data-cuentas');
+      if(cv){ cuentasVista = cv; cuentasPersona = null; }
       activeTab = el.getAttribute('data-goto'); render(); window.scrollTo(0,0);
     };
   });
@@ -1438,12 +1681,13 @@ function renderPanels(){
   panels.innerHTML = '';
   const div = document.createElement('div');
   div.className = 'panel active';
-  if(esPestanaLegacy(activeTab)) div.innerHTML = `<div class="crumb"><button class="export-btn" data-goto="mas">← Más</button></div>`;
+  if(esPestanaLegacy(activeTab) && (myRole==='admin' || myRole==='administrativo')) div.innerHTML = `<div class="crumb"><button class="export-btn" data-goto="mas">← Más</button></div>`;
   if(activeTab==='inicio') div.innerHTML = renderInicio();
-  if(activeTab==='producir') div.innerHTML = renderProducir();
-  if(activeTab==='inventarioGeneral') div.innerHTML = renderInventarioGeneral();
-  if(activeTab==='clientes') div.innerHTML = renderClientesNuevo();
-  if(activeTab==='informes') div.innerHTML = renderInformes();
+  if(activeTab==='cuentas') div.innerHTML = renderCuentas();
+  if(activeTab==='producir') div.innerHTML += renderProducir();
+  if(activeTab==='inventarioGeneral') div.innerHTML += renderInventarioGeneral();
+  if(activeTab==='clientes') div.innerHTML += renderClientesNuevo();
+  if(activeTab==='informes') div.innerHTML += renderInformes();
   if(activeTab==='mas') div.innerHTML = renderMas();
   if(activeTab==='dashboard') div.innerHTML += renderDashboard();
   if(activeTab==='materiales') div.innerHTML += renderMateriales();
@@ -1472,6 +1716,7 @@ function renderPanels(){
   attachHandlers();
   attachSearchFilters();
   attachHandlersNuevos();
+  attachHandlersCuentas();
 }
 
 // ---------- Buscador genérico: oculta filas hasta que escribas ----------
