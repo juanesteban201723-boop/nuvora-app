@@ -348,6 +348,7 @@ function nombreProducto(producto, materialVenta){
   if(producto==='resorte_bonell') return 'Resorte Bonell';
   if(producto==='material_suelto') return materialVenta ? `Material: ${materialVenta}` : 'Material suelto';
   if(TIPOS_COLCHON.includes(producto)) return NOMBRES_TIPOS_COLCHON[producto];
+  if(typeof IDS_CATALOGO!=='undefined' && IDS_CATALOGO.includes(producto)) return 'Colchón ' + PRECIOS_PRODUCTOS[producto].label;
   return 'Casata';
 }
 function esProductoUnidades(producto){ return producto!=='casata'; }
@@ -423,7 +424,7 @@ const PRECIOS_PRODUCTOS = {
   },
   parrilla_estandar: {
     label: 'Parrilla Estándar',
-    opciones: { '90x190': 96107, '100x190': 103517, '120x190': 118338, '140x190': 135000, '160x190': 149798, '200x200': 201362 }
+    opciones: { '90x190': 96107, '100x190': 115000, '120x190': 125000, '140x190': 135000, '160x190': 155000, '200x200': 195000 } // Lista de precios 2026
   },
   parrilla_plus: {
     label: 'Parrilla Plus',
@@ -438,6 +439,24 @@ const PRECIOS_PRODUCTOS = {
     precioUnico: 427
   }
 };
+// Catálogo 2026 (Lista de precios 2026, Nuvora Comfort S.A.S.). Medidas 1,00 / 1,20 / 1,40 / 1,60 x 1,90 y 2,00 x 2,00
+const MEDIDAS_CATALOGO = ['1.00 x 1.90','1.20 x 1.90','1.40 x 1.90','1.60 x 1.90','2.00 x 2.00'];
+const CATALOGO_2026 = [
+  {linea:'Línea Resortado', id:'cat_resortado_satin', label:'Resortado · satín', precios:[295000,320000,340000,390000,505000]},
+  {linea:'Línea Resortado', id:'cat_resortado_yacar', label:'Resortado · yacar', precios:[340000,365000,390000,445000,590000]},
+  {linea:'Línea Resortado', id:'cat_resortado_plus', label:'Resortado Plus', precios:[390000,425000,450000,515000,675000]},
+  {linea:'Línea Resortado', id:'cat_doble_pillow', label:'Doble Pillow', precios:[500000,545000,580000,665000,880000]},
+  {linea:'Línea Ortopédica', id:'cat_ortopedico_plus', label:'Ortopédico Plus', precios:[370000,405000,430000,490000,640000]},
+  {linea:'Línea Ortopédica', id:'cat_ortopedico_premium', label:'Ortopédico Premium', precios:[415000,450000,480000,550000,710000]},
+  {linea:'Línea Ortopédica', id:'cat_doble_pillow_ortopedico', label:'Doble Pillow Ortopédico', precios:[535000,580000,620000,710000,920000]},
+  {linea:'Línea Espuma', id:'cat_nube', label:'Nube', precios:[200000,215000,230000,265000,340000]},
+  {linea:'Línea Espuma', id:'cat_anatomico_falso_pillow', label:'Anatómico Falso Pillow', precios:[250000,275000,290000,330000,425000]},
+  {linea:'Línea Espuma', id:'cat_semianatomico', label:'Semianatómico', precios:[220000,240000,250000,285000,370000]},
+  {linea:'Línea Espuma', id:'cat_comfort_plus_pillow', label:'Comfort Plus Pillow', precios:[400000,430000,470000,535000,690000]},
+];
+const IDS_CATALOGO = CATALOGO_2026.map(c=>c.id);
+CATALOGO_2026.forEach(c=>{ PRECIOS_PRODUCTOS[c.id] = { label:c.label, opciones:Object.fromEntries(MEDIDAS_CATALOGO.map((m,i)=>[m,c.precios[i]])) }; });
+
 // Mapa talla (formato "1.40") -> medida de parrilla (formato "140x190") para reusar PRECIOS_PRODUCTOS.parrilla_*
 const TALLA_A_MEDIDA_PARRILLA = { '1.00':'100x190', '1.40':'140x190', '1.60':'160x190', '2.00':'200x200' };
 const TIPOS_COLCHON = ['colchon_resorte_satin','colchon_resorte_yacar','colchon_ortopedico_satin','colchon_ortopedico_yacar','colchon_pilotos_yacar','colchon_comprimidos'];
@@ -3033,13 +3052,17 @@ function renderVentas(){
   const esParrillaForm = ventaProducto==='parrillas';
   const esUnidadesForm = ventaProducto!=='casata'; // parrillas, colchones, marcos, resorte bonell: se venden por unidad
   const tallaOptionsVenta = TALLAS_PARRILLA.map(t=>`<option value="${t}" ${t===ventaTalla?'selected':''}>${t}</option>`).join('');
-  const productosConMedida = ['colchon_resorte','colchon_ortopedico','marcos', ...TIPOS_COLCHON];
+  const productosConMedida = ['colchon_resorte','colchon_ortopedico','marcos', ...TIPOS_COLCHON, ...IDS_CATALOGO];
   const esMedidaForm = productosConMedida.includes(ventaProducto);
   const esColchonNuevo = TIPOS_COLCHON.includes(ventaProducto);
   // Colchones con fórmula: la medida es la talla (1.40, 1.60...) para que la venta descuente del inventario producido
   const medidaOpcionesActual = !esMedidaForm ? null : (esColchonNuevo
     ? Object.fromEntries(TALLAS_PARRILLA.map(t=>[t, (PRECIOS_PRODUCTOS[ventaProducto.includes('ortopedico')?'colchon_ortopedico':'colchon_resorte'].opciones[TALLA_A_MEDIDA_PARRILLA[t]]) || '']))
     : PRECIOS_PRODUCTOS[ventaProducto].opciones);
+  if(medidaOpcionesActual && (!ventaMedida || !(ventaMedida in medidaOpcionesActual))){
+    const ks = Object.keys(medidaOpcionesActual);
+    ventaMedida = ks.includes('1.40 x 1.90') ? '1.40 x 1.90' : ks[0];
+  }
   const medidaOptionsVenta = medidaOpcionesActual ? Object.keys(medidaOpcionesActual).map(med=>`<option value="${med}" ${med===ventaMedida?'selected':''}>${med}${esColchonNuevo ? ' — hay '+fmt(stockColchonesTerminados(ventaProducto, med)) : ''}</option>`).join('') : '';
   const esBonellForm = ventaProducto==='resorte_bonell';
   const esMaterialForm = ventaProducto==='material_suelto';
@@ -3085,12 +3108,17 @@ function renderVentas(){
       ${carritoVentaHtml || `<div class="full empty" style="padding:8px 0">Aún no has agregado productos</div>`}
       <div class="full"><label>Producto</label>
         <select id="v-producto">
+          ${[...new Set(CATALOGO_2026.map(c=>c.linea))].map(l=>`<optgroup label="${l}">${CATALOGO_2026.filter(c=>c.linea===l).map(c=>`<option value="${c.id}" ${ventaProducto===c.id?'selected':''}>${c.label}</option>`).join('')}</optgroup>`).join('')}
+          <optgroup label="Bases y materias primas">
+          <option value="parrillas" ${esParrillaForm?'selected':''}>Parrilla Bonell</option>
           <option value="casata" ${!esParrillaForm && ventaProducto==='casata'?'selected':''}>Casata</option>
-          <option value="parrillas" ${esParrillaForm?'selected':''}>Parrillas Resortadas</option>
-          ${TIPOS_COLCHON.map(t=>`<option value="${t}" ${ventaProducto===t?'selected':''}>Colchón ${NOMBRES_TIPOS_COLCHON[t]}</option>`).join('')}
           <option value="marcos" ${ventaProducto==='marcos'?'selected':''}>Marco</option>
           <option value="resorte_bonell" ${esBonellForm?'selected':''}>Resorte Bonell (unidad)</option>
           <option value="material_suelto" ${esMaterialForm?'selected':''}>Material suelto (retal, químicos, etc.)</option>
+          </optgroup>
+          <optgroup label="Colchones anteriores (con inventario)">
+          ${TIPOS_COLCHON.map(t=>`<option value="${t}" ${ventaProducto===t?'selected':''}>Colchón ${NOMBRES_TIPOS_COLCHON[t]}</option>`).join('')}
+          </optgroup>
         </select>
       </div>
       ${esParrillaForm ? `
