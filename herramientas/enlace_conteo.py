@@ -8,6 +8,7 @@ conteo.json: {"id": "conteo-AAAA-MM-DD", "f": "AAAA-MM-DD", "it": [
   {"m": "Goma", "u": "un.", "c": "", "n": "nota", "d": 1}               # d = 1: queda por confirmar
 ]}
 "s": 1 en un material = si en la app hay uno de nombre parecido, es el mismo.
+"a": 1 en un material = es otro aunque haya uno de nombre parecido.
 El "id" evita cargar dos veces el mismo renglón: no cambiar ni el id ni el orden de los renglones.
 """
 import base64, json, sys

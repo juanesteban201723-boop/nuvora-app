@@ -2793,9 +2793,10 @@ function prepararLineaConteo(x){
   if(x.listo) return;
   x.listo = true; x.si = !x.d; x.aviso = x.n || '';
   if(x.k){ x.destino = x.k; return; }
-  const igual = state.materiales.find(m=>normalizarNombre(m.nombre)===normalizarNombre(x.m));
+  const igual = state.materiales.find(m=>(m.nombre||'').trim()===x.m) || state.materiales.find(m=>normalizarNombre(m.nombre)===normalizarNombre(x.m));
   x.destino = igual ? 'mat|'+igual.nombre : '';
   if(igual){ if(unidadDistinta(x)) x.si = false; return; }
+  if(x.a) return; // a:1 = es otro material aunque el nombre se parezca
   const mias = raices(x.m);
   const parecido = state.materiales.find(m=>{ const r = raices(m.nombre); return r.length && (r.every(w=>mias.includes(w)) || mias.every(w=>r.includes(w))); });
   // s:1 = ya confirmaron que es el mismo material aunque el nombre cambie un poco
