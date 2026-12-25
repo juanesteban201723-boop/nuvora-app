@@ -743,6 +743,9 @@ function startListeners(){
 // Claves: 'mat|Poliol' (material) · 'casata' · 'par|1.40' (parrilla) · 'col|tipo|medida' (colchón)
 // queda = había + entró (compras o producción) − salió (uso en producción y ventas) ± correcciones
 function correccionesInv(clave){ return (state.settings.ajustesInventario||[]).filter(a=>a.item===clave); }
+// El resorte Bonell es a la vez material y producto que se vende por unidad
+function esResorteBonell(nombre){ return /^resortes?( bonn?ell?)?$/.test(normalizarNombre(nombre)); }
+function materialResorte(){ const m = state.materiales.filter(m=>esResorteBonell(m.nombre)); return m.find(x=>/bon/i.test(x.nombre)) || m[0]; }
 function movInventario(clave, desde, hasta){
   const r = {antes:0, entro:0, salio:0, ajuste:0};
   const poner = (fecha, campo, cant)=>{
@@ -767,6 +770,7 @@ function movInventario(clave, desde, hasta){
     state.produccionParrillas.forEach(p=>{ const c = porTalla[p.talla]; if(c) poner(p.fecha, 'salio', c*Number(p.unidades||0)); });
     state.produccionColchones.forEach(p=>{ const c = porColchon[p.tipoColchon+'|'+p.medida]; if(c) poner(p.fecha, 'salio', c*Number(p.unidades||0)); });
     state.ventas.forEach(v=>{ if(v.producto==='material_suelto' && v.material===nombre) poner(v.fecha, 'salio', v.cmVendidos); });
+    if(m && m===materialResorte()) state.ventas.forEach(v=>{ if(v.producto==='resorte_bonell') poner(v.fecha, 'salio', v.cmVendidos); });
   } else if(tipo==='casata'){
     r.antes += Number(state.settings.ajusteStockCasata||0);
     state.produccion.forEach(p=> poner(p.fecha, 'entro', p.cmTotal));
@@ -1116,6 +1120,7 @@ const MESES_LARGOS = ['enero','febrero','marzo','abril','mayo','junio','julio','
 
 // Costo de lo vendido en un renglón de venta, según el producto
 function costoUnitarioVenta(v){
+  if(v.producto==='resorte_bonell'){ const m = materialResorte(); return m ? costoPromedio(m.nombre) : 0; }
   const p = v.producto || 'casata';
   if(p==='casata') return costoPorCm();
   if(p==='parrillas') return costoPorUnidadParrilla(v.talla);
@@ -1619,7 +1624,7 @@ function vendidoSinFabricar(desde, hasta){
   const conocidas = new Set(productoTerminadoLista().map(p=>p.clave)), g = {};
   state.ventas.forEach(v=>{
     const p = v.producto||'casata';
-    if(p==='material_suelto' || p==='casata' || (desde && (v.fecha||'')<desde) || (hasta && (v.fecha||'')>hasta)) return;
+    if(p==='material_suelto' || p==='casata' || (p==='resorte_bonell' && materialResorte()) || (desde && (v.fecha||'')<desde) || (hasta && (v.fecha||'')>hasta)) return;
     const esCol = TIPOS_COLCHON.includes(p) || IDS_CATALOGO.includes(p);
     const clave = p==='parrillas' ? 'par|'+v.talla : esCol ? `col|${p}|${v.medida}` : '';
     if(clave && conocidas.has(clave)) return;
