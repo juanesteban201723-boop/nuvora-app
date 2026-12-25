@@ -1595,6 +1595,7 @@ function renderInventarioGeneral(){
   return `<div class="value-card"><div class="name">El inventario vale</div><div class="amount">${fmtMoney(vMat+vProd)}</div>
       <div class="chico">Materiales ${fmtMoney(vMat)} · Productos ${fmtMoney(vProd)} (a precio de costo)</div>
       ${vLista?`<div class="chico">Los productos, a precio de lista de venta: <b>${fmtMoney(vLista)}</b></div>`:''}</div>
+  ${myRole==='admin'?`<button class="add-btn ancho" id="inv-codigo" style="margin-bottom:10px">📋 Cargar conteo con código</button>`:''}
   ${tienePermiso('producir')?`<button class="add-btn ancho" data-goto="producir">＋ Registrar lo que fabricamos</button>`:''}
   ${hayNeg?`<div class="alert-banner">En rojo hay cantidades por debajo de cero: se usó o vendió más de lo registrado. Falta anotar una compra o una fabricación, o contar y corregir abajo.</div>`:''}
   <div class="card"><div class="card-title">Materiales</div>
@@ -2857,6 +2858,11 @@ function renderConteo(){
     ${hechas.map(i=>fila(c.it[i],i)).join('')}`;
 }
 function attachConteo(){
+  const cod = document.getElementById('inv-codigo');
+  if(cod) cod.onclick = ()=>{
+    const t = (prompt('Pega aquí el código del conteo:')||'').trim().replace(/^.*#carga=/,'');
+    if(t) abrirCargaCorta(t);
+  };
   if(!conteoEnlace || activeTab!=='inventarioGeneral') return;
   const it = conteoEnlace.it, cada = (at, f)=> document.querySelectorAll(`[${at}]`).forEach(el=> f(el, it[Number(el.getAttribute(at))]));
   cada('data-ct-si', (el,x)=> el.onchange = ()=>{ x.si = el.checked; render(); });
