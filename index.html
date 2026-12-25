@@ -1597,13 +1597,14 @@ function renderInventarioGeneral(){
     <div class="card-desc">De estos productos hay ventas, pero nunca se anotó que se fabricaron, así que la app no sabe cuántos quedan ni qué materiales se gastaron.</div>
     <table><tbody>${sueltos.map(s=>`<tr><td>${esc(s.nombre)}</td><td class="num">${fmt(s.cant)} vendidos</td></tr>`).join('')}</tbody></table></div>`:''}
   ${myRole==='admin'?`<div class="card"><div class="card-title">Contar y corregir</div>
-    <div class="card-desc">Si contaste y no cuadra, escribe cuánto hay de verdad. No se borra ninguna compra ni venta.</div>
+    <div class="card-desc">Si contaste y no cuadra, escribe cuánto había ese día. Lo que se compró o vendió después se suma y se resta solo. No se borra nada.</div>
     <div class="form-grid">
       <div class="full"><label>¿Qué contaste?</label><select id="inv-item"><option value="">— Elige —</option>
         ${opciones('Materiales', mats.map(x=>['mat|'+x.m.nombre, `${x.m.nombre} — la app dice ${fmt(x.queda)} ${x.m.unidad||'kg'}`]))}
         ${opciones('Productos', prods.map(p=>[p.clave, `${p.nombre} — la app dice ${fmt(p.cant)} ${p.unidad}`]))}
         ${sueltos.some(s=>s.clave)?opciones('Vendidos sin fabricación', sueltos.filter(s=>s.clave).map(s=>[s.clave, s.nombre])):''}</select></div>
-      <div class="full"><label>¿Cuánto hay de verdad?</label><input id="inv-real" type="number" step="any" inputmode="decimal"></div>
+      <div><label>¿Cuánto había?</label><input id="inv-real" type="number" step="any" inputmode="decimal"></div>
+      <div><label>¿Qué día contaste?</label><input id="inv-fecha" type="date" value="${todayISO()}" max="${todayISO()}"></div>
       <button class="add-btn" id="inv-corregir">Guardar conteo</button>
     </div></div>`:''}`;
 }
@@ -1897,12 +1898,14 @@ function attachHandlersNuevos(){
   if(invBtn) invBtn.onclick = async ()=>{
     const item = document.getElementById('inv-item').value, txt = document.getElementById('inv-real').value;
     if(!item){ alert('Elige qué contaste.'); return; }
-    if(txt==='' || Number(txt)<0){ alert('Escribe cuánto hay de verdad.'); return; }
-    const hay = movInventario(item).queda, real = Number(txt), cantidad = Math.round((real-hay)*1000)/1000;
-    if(!cantidad){ alert('La app ya tiene esa cantidad. No hay nada que corregir.'); return; }
-    if(!confirm(`La app dice ${fmt(hay)} y va a quedar en ${fmt(real)}. ¿Guardar?`)) return;
+    if(txt==='' || Number(txt)<0){ alert('Escribe cuánto había.'); return; }
+    const fecha = document.getElementById('inv-fecha').value || todayISO();
+    if(fecha>todayISO()){ alert('La fecha del conteo no puede ser futura.'); return; }
+    const hay = movInventario(item, null, fecha).queda, hoy = movInventario(item).queda, real = Number(txt), cantidad = Math.round((real-hay)*1000)/1000;
+    if(!cantidad){ alert('La app ya tenía esa cantidad ese día. No hay nada que corregir.'); return; }
+    if(!confirm(`El ${fecha} la app decía ${fmt(hay)} y contaste ${fmt(real)}. Con lo que se movió después, hoy queda en ${fmt(hoy+cantidad)}. ¿Guardar?`)) return;
     try{
-      await db.collection('settings').doc('config').set({ajustesInventario: firebase.firestore.FieldValue.arrayUnion({id:uid(), item, fecha:todayISO(), cantidad, por:myNombre})}, {merge:true});
+      await db.collection('settings').doc('config').set({ajustesInventario: firebase.firestore.FieldValue.arrayUnion({id:uid(), item, fecha, cantidad, por:myNombre})}, {merge:true});
       render(); alert('Conteo guardado.');
     }catch(e){ alert('No se pudo guardar: ' + e.message); }
   };
