@@ -2,11 +2,11 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Nuvora">
-<title>Nuvora — Producción de Casata</title>
+<title>Nuvora</title>
 
 <!-- Firebase (compat SDK, no build step needed) -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -156,6 +156,48 @@
   .conn-status.syncing{ color:var(--blue-dark); }
   select.role-select{ font-size:12.5px; padding:6px 8px; border:1px solid var(--line); border-radius:4px; background:var(--paper); }
 
+  /* ---- Versión sencilla ---- */
+  .chico{ font-size:11.5px; color:var(--ink-soft); }
+  .value-card .chico{ margin-top:4px; }
+  .add-btn{ font-size:14px; padding:13px; border-radius:8px; }
+  .add-btn.ancho{ width:100%; margin:0 0 14px; }
+  .form-grid input, .form-grid select, .inf-filtro input, .inf-filtro select, .doc-linea input, .doc-linea select{ font-size:16px !important; min-height:42px; min-width:0; }
+  input[type=date]{ -webkit-appearance:none; appearance:none; }
+  .export-btn{ font-size:12.5px; padding:9px 14px; }
+  .del-btn{ min-width:32px; min-height:32px; }
+  .goto{ cursor:pointer; }
+  .acciones{ display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:14px; }
+  .acciones.dos{ grid-template-columns:2fr 1fr; } .acciones.dos .add-btn{ margin:0; grid-column:auto; }
+  .accion{ background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px 4px; font:600 12.5px 'Inter',sans-serif; color:var(--ink); cursor:pointer; }
+  .accion span{ display:block; font-size:22px; margin-bottom:5px; }
+  .accion:active{ background:var(--blue-bg); }
+  .aviso-informe{ background:var(--blue-bg); border:1px solid var(--blue); border-radius:10px; padding:14px; margin-bottom:14px; font-size:13.5px; line-height:1.45; }
+  .aviso-informe .add-btn{ width:100%; margin-top:10px; }
+  .mes-nav{ display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; font-size:18px; }
+  .mes-nav b::first-letter{ text-transform:uppercase; } .mes-nav b{ display:inline-block; }
+  .mes-nav button{ width:46px; height:42px; font-size:24px; line-height:1; border:1px solid var(--line); background:var(--card); color:var(--blue); border-radius:8px; cursor:pointer; }
+  .mes-nav button:disabled{ opacity:.3; }
+  details > summary{ padding:13px 16px; cursor:pointer; font-size:13px; font-weight:600; color:var(--ink-soft); }
+  table.informe th{ vertical-align:bottom; } table.informe td:first-child{ min-width:110px; }
+  @media (max-width:859px){
+    body{ padding:max(14px,env(safe-area-inset-top)) 12px calc(92px + env(safe-area-inset-bottom)); }
+    header{ margin-bottom:12px; } h1{ font-size:21px; margin:0; }
+    header{ align-items:center; } .user-chip{ border:none; background:none; padding:0; display:flex; flex-wrap:wrap; justify-content:flex-end; align-items:center; gap:2px 10px; max-width:52%; }
+    .user-chip b, .role-pill, .conn-status.online{ display:none; } .conn-status{ white-space:normal; width:100%; }
+    #masBtn{ margin:0 !important; order:2; } .logout-link{ margin:0; order:1; }
+    table.informe{ font-size:11.5px; } table.informe th{ white-space:normal; font-size:9px; letter-spacing:0; padding:6px 3px; font-family:'Inter',sans-serif; } table.informe td{ padding:8px 3px; }
+    table.informe td:first-child, table.informe th:first-child{ padding-left:12px; min-width:76px; overflow-wrap:anywhere; } table.informe td:last-child, table.informe th:last-child{ padding-right:10px; }
+    table.informe .num{ font-family:'Inter',sans-serif; font-variant-numeric:tabular-nums; }
+    nav{ position:fixed; left:0; right:0; bottom:0; z-index:50; margin:0; gap:0; padding:6px 4px calc(6px + env(safe-area-inset-bottom)); background:var(--card); border-top:1px solid var(--line); overflow:visible; }
+    nav button{ flex:1 1 0; min-width:0; border:none; background:none; border-radius:8px; padding:5px 0; font:500 10.5px 'Inter',sans-serif; display:flex; flex-direction:column; align-items:center; gap:3px; }
+    nav button .ico{ font-size:19px; filter:grayscale(1); opacity:.6; }
+    nav button.active{ background:var(--blue-bg); color:var(--blue); font-weight:700; }
+    nav button.active .ico{ filter:none; opacity:1; }
+  }
+  @media (min-width:860px){ nav button{ font-size:14px; padding:10px 18px; } nav button .ico{ margin-right:7px; } .aviso-informe{ display:flex; justify-content:space-between; align-items:center; } .aviso-informe .add-btn{ width:auto; margin:0; padding:12px 24px; } }
+  .user-chip{ border-radius:12px; }
+  .form-grid table td, .form-grid table th{ padding:6px 4px; font-size:12px; }
+
   /* Desktop / computer screens: use the extra space instead of a narrow centered column */
   @media (min-width: 860px){
     body{ padding: 32px 40px 60px; }
@@ -215,15 +257,15 @@
     <div style="display:flex; align-items:center; gap:10px;">
       <img id="headerLogo" alt="Nuvora" style="width:44px; height:44px; border-radius:50%; flex-shrink:0;">
       <div>
-        <div class="eyebrow">Inventario &amp; Producción</div>
         <h1>Nuvora</h1>
-        <div class="sub">Casata (espuma dura reciclada)</div>
+        <div class="sub">Nuvora Comfort S.A.S.</div>
       </div>
     </div>
     <div class="user-chip">
       <b id="userNameDisplay"></b>
       <span id="userRoleDisplay" class="role-pill"></span>
       <div id="connStatus" class="conn-status"></div>
+      <button class="export-btn" id="masBtn" style="margin-top:6px;display:none">☰ Más</button>
       <span class="logout-link" id="logoutBtn">Cerrar sesión</span>
     </div>
   </header>
@@ -336,7 +378,8 @@ let asistConcepto = null;
 let asistMensaje = null;  // confirmation message shown after registering
 
 function uid(){ return Math.random().toString(36).slice(2,9); }
-function todayISO(){ return new Date().toISOString().slice(0,10); }
+// Fecha de aquí (no la de Londres): después de las 7 p. m. sigue siendo hoy
+function todayISO(){ const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
 function fmt(n){ if(n===null||n===undefined||isNaN(n)) return '—'; return Number(n).toLocaleString('es-CO', {maximumFractionDigits:2}); }
 function fmtMoney(n){ if(n===null||n===undefined||isNaN(n)) return '—'; return '$' + Math.round(n).toLocaleString('es-CO'); }
 function nombreProducto(producto, materialVenta){
@@ -490,18 +533,18 @@ const LEGACY_TABS = [
   {id:'reportes', label:'Reportes'},
 ];
 
-// Menú simplificado: 7 pestañas principales + "Más" (pantallas antiguas, sin borrar datos)
+// Menú principal: lo de todos los días. Lo demás está en "Más" (no se borró ninguna pantalla ni dato)
 const ALL_TABS = [
   {id:'inicio', label:'Inicio'},
-  {id:'ventas', label:'Vendí'},
-  {id:'inventario', label:'Compré'},
+  {id:'ventas', label:'Vender'},
+  {id:'inventario', label:'Comprar'},
   {id:'cuentas', label:'Cuentas'},
+  {id:'inventarioGeneral', label:'Inventario'},
+  {id:'informe', label:'Informe'},
 ];
-// Pantallas que antes eran pestañas y ahora están dentro de "Más"
 const SECUNDARIAS = [
   {id:'producir', label:'Producir'},
-  {id:'inventarioGeneral', label:'Inventario'},
-  {id:'informes', label:'Informes'},
+  {id:'informes', label:'Todo el año'},
   {id:'clientes', label:'Clientes (detalle)'},
 ];
 // Qué pantallas antiguas cubre cada pestaña nueva (para permisos ya guardados)
@@ -509,7 +552,7 @@ const TAB_EQUIV = {
   inicio:['dashboard','finanzas'], ventas:['ventas'], inventario:['inventario'],
   producir:['produccion','produccionParrillas','produccionEnsamblador','formulas'],
   inventarioGeneral:['materiales','inventarioProducto'],
-  clientes:['contactos','cartera','consolidacion'], informes:['reportes','historico','finanzas'],
+  clientes:['contactos','cartera','consolidacion'], informes:['reportes','historico','finanzas','informe'], informe:['reportes','historico','finanzas','informes'],
   cuentas:['contactos','cartera','consolidacion','clientes']
 };
 const LEGACY_IDS = LEGACY_TABS.map(t=>t.id).concat(['usuarios'], SECUNDARIAS.map(t=>t.id));
@@ -655,109 +698,91 @@ function cleanupListeners(){
   unsubscribers = [];
 }
 
+// Colección en la nube -> lista en la app (orden = campo por el que llega ordenada, de lo más nuevo a lo más viejo)
+const COLECCIONES = [['materiales','materiales'],['formula','formula'],['formulaParrillas','formulaParrillas'],['formulaColchones','formulaColchones'],
+  ['entradas','entradas','fecha'],['produccion','produccion','fecha'],['produccionParrillas','produccionParrillas','fecha'],['produccionColchones','produccionColchones','fecha'],
+  ['clientes','clientes'],['proveedores','proveedoresCatalogo'],['ventas','ventas','fecha'],['gastos','gastos'],['activos','activos'],['abonos','abonos'],
+  ['capital','capital'],['pagosCapital','pagosCapital'],['pagosProveedor','pagosProveedor'],['cuadreCaja','cuadreCaja'],['ingresosVarios','ingresosVarios']];
+let porCargar = new Set(), sinLeer = [];
 function startListeners(){
-  document.getElementById('saveNote').textContent = 'Sincronizando en la nube…';
-  unsubscribers.push(db.collection('materiales').onSnapshot(snap=>{
-    state.materiales = snap.docs.map(d=>({id:d.id, ...d.data()}));
-    document.getElementById('saveNote').textContent = 'Sincronizado con la nube ✓';
-    render();
-    if(compraEnlace) setTimeout(aplicarCompraEnlace, 300);
-  }));
-  unsubscribers.push(db.collection('formula').onSnapshot(snap=>{
-    state.formula = snap.docs.map(d=>({id:d.id, ...d.data()}));
-    render();
-  }));
-  unsubscribers.push(db.collection('formulaParrillas').onSnapshot(snap=>{
-    state.formulaParrillas = snap.docs.map(d=>({id:d.id, ...d.data()}));
-    render();
-  }));
-  unsubscribers.push(db.collection('formulaColchones').onSnapshot(snap=>{
-    state.formulaColchones = snap.docs.map(d=>({id:d.id, ...d.data()}));
-    render();
-  }));
-  unsubscribers.push(db.collection('entradas').orderBy('fecha','desc').onSnapshot(snap=>{
-    state.entradas = snap.docs.map(d=>({id:d.id, ...d.data()}));
-    render();
-  }));
-  unsubscribers.push(db.collection('produccion').orderBy('fecha','desc').onSnapshot(snap=>{
-    state.produccion = snap.docs.map(d=>({id:d.id, ...d.data()}));
-    render();
-  }));
-  unsubscribers.push(db.collection('produccionParrillas').orderBy('fecha','desc').onSnapshot(snap=>{
-    state.produccionParrillas = snap.docs.map(d=>({id:d.id, ...d.data()}));
-    render();
-  }));
-  unsubscribers.push(db.collection('produccionColchones').orderBy('fecha','desc').onSnapshot(snap=>{
-    state.produccionColchones = snap.docs.map(d=>({id:d.id, ...d.data()}));
-    render();
-  }));
+  porCargar = new Set([...COLECCIONES.map(c=>c[0]), 'settings']); sinLeer = [];
+  const nota = document.getElementById('saveNote');
+  const llego = (nombre)=>{
+    porCargar.delete(nombre);
+    nota.textContent = porCargar.size ? 'Cargando datos…' : sinLeer.length ? `⚠ No se pudo leer: ${sinLeer.join(', ')}. Los totales pueden estar incompletos.` : 'Todo guardado en la nube ✓';
+    renderDatos();
+  };
+  const fallo = (nombre)=> (e)=>{ console.warn(nombre, e); if(!sinLeer.includes(nombre)) sinLeer.push(nombre); llego(nombre); };
+  nota.textContent = 'Cargando datos…';
+  COLECCIONES.forEach(([col, campo, orden])=>{
+    const ref = orden ? db.collection(col).orderBy(orden,'desc') : db.collection(col);
+    unsubscribers.push(ref.onSnapshot(snap=>{
+      state[campo] = snap.docs.map(d=>({id:d.id, ...d.data()}));
+      llego(col);
+      if(col==='materiales' && compraEnlace) setTimeout(aplicarCompraEnlace, 300);
+    }, fallo(col)));
+  });
   unsubscribers.push(db.collection('settings').doc('config').onSnapshot(doc=>{
     if(doc.exists) state.settings = Object.assign({precioCm:0, cmPorBloque:100, precioParrilla:0, costosFijos:[], metas:{}, ajusteStockCasata:0, ajustesStockParrillas:{}, ajustesStockColchones:{}}, doc.data());
-    render();
-  }));
-  unsubscribers.push(db.collection('clientes').onSnapshot(snap=>{
-    state.clientes = snap.docs.map(d=>({id:d.id, ...d.data()}));
-    render();
-  }));
-  unsubscribers.push(db.collection('proveedores').onSnapshot(snap=>{
-    state.proveedoresCatalogo = snap.docs.map(d=>({id:d.id, ...d.data()}));
-    render();
-  }));
-  unsubscribers.push(db.collection('ventas').orderBy('fecha','desc').onSnapshot(snap=>{
-    state.ventas = snap.docs.map(d=>({id:d.id, ...d.data()}));
-    render();
-  }));
-  unsubscribers.push(db.collection('gastos').onSnapshot(snap=>{
-    state.gastos = snap.docs.map(d=>({id:d.id, ...d.data()}));
-    render();
-  }));
-  unsubscribers.push(db.collection('activos').onSnapshot(snap=>{
-    state.activos = snap.docs.map(d=>({id:d.id, ...d.data()}));
-    render();
-  }));
-  unsubscribers.push(db.collection('abonos').onSnapshot(snap=>{
-    state.abonos = snap.docs.map(d=>({id:d.id, ...d.data()}));
-    render();
-  }));
-  unsubscribers.push(db.collection('capital').onSnapshot(snap=>{
-    state.capital = snap.docs.map(d=>({id:d.id, ...d.data()}));
-    render();
-  }));
-  unsubscribers.push(db.collection('pagosCapital').onSnapshot(snap=>{
-    state.pagosCapital = snap.docs.map(d=>({id:d.id, ...d.data()}));
-    render();
-  }));
-  unsubscribers.push(db.collection('pagosProveedor').onSnapshot(snap=>{
-    state.pagosProveedor = snap.docs.map(d=>({id:d.id, ...d.data()}));
-    render();
-  }));
-  unsubscribers.push(db.collection('cuadreCaja').onSnapshot(snap=>{
-    state.cuadreCaja = snap.docs.map(d=>({id:d.id, ...d.data()}));
-    render();
-  }));
-  unsubscribers.push(db.collection('ingresosVarios').onSnapshot(snap=>{
-    state.ingresosVarios = snap.docs.map(d=>({id:d.id, ...d.data()}));
-    render();
-  }));
+    llego('settings');
+  }, fallo('settings')));
   if(myRole==='admin'){
     unsubscribers.push(db.collection('users').onSnapshot(snap=>{
       state.usuarios = snap.docs.map(d=>({id:d.id, ...d.data()}));
-      render();
-    }));
+      renderDatos();
+    }, e=>console.warn('users', e)));
   }
 }
 
 // ---------------- COMPUTE HELPERS ----------------
+// ---------------- INVENTARIO: una sola cuenta para todo ----------------
+// Claves: 'mat|Poliol' (material) · 'casata' · 'par|1.40' (parrilla) · 'col|tipo|medida' (colchón)
+// queda = había + entró (compras o producción) − salió (uso en producción y ventas) ± correcciones
+function correccionesInv(clave){ return (state.settings.ajustesInventario||[]).filter(a=>a.item===clave); }
+function movInventario(clave, desde, hasta){
+  const r = {antes:0, entro:0, salio:0, ajuste:0};
+  const poner = (fecha, campo, cant)=>{
+    const f = fecha||'';
+    cant = Number(cant)||0;
+    if(!cant || (hasta && f>hasta)) return;
+    if(desde && f<desde) r.antes += campo==='salio' ? -cant : cant;
+    else r[campo] += cant;
+  };
+  const [tipo, a, b] = clave.split('|');
+  if(tipo==='mat'){
+    const nombre = clave.slice(4);
+    const m = state.materiales.find(x=>x.nombre===nombre);
+    r.antes += m ? Number(m.stockInicial)||0 : 0;
+    state.entradas.forEach(e=>{ if(e.material===nombre) poner(e.fecha, 'entro', e.cantidad); });
+    const f = state.formula.find(x=>x.material===nombre);
+    const porCm = f ? (Number(f.kgPor100cm)||0)/100 : 0;
+    if(porCm) state.produccion.forEach(p=> poner(p.fecha, 'salio', porCm*Number(p.cmTotal||0)));
+    const porTalla = {}, porColchon = {};
+    state.formulaParrillas.forEach(x=>{ if(x.material===nombre) porTalla[x.talla] = (porTalla[x.talla]||0) + (Number(x.cantidadPorUnidad)||0); });
+    state.formulaColchones.forEach(x=>{ if(x.material===nombre){ const k = x.tipoColchon+'|'+x.medida; porColchon[k] = (porColchon[k]||0) + (Number(x.cantidadPorUnidad)||0); } });
+    state.produccionParrillas.forEach(p=>{ const c = porTalla[p.talla]; if(c) poner(p.fecha, 'salio', c*Number(p.unidades||0)); });
+    state.produccionColchones.forEach(p=>{ const c = porColchon[p.tipoColchon+'|'+p.medida]; if(c) poner(p.fecha, 'salio', c*Number(p.unidades||0)); });
+    state.ventas.forEach(v=>{ if(v.producto==='material_suelto' && v.material===nombre) poner(v.fecha, 'salio', v.cmVendidos); });
+  } else if(tipo==='casata'){
+    r.antes += Number(state.settings.ajusteStockCasata||0);
+    state.produccion.forEach(p=> poner(p.fecha, 'entro', p.cmTotal));
+    state.ventas.forEach(v=>{ if(!v.producto || v.producto==='casata') poner(v.fecha, 'salio', v.cmVendidos); });
+  } else if(tipo==='par'){
+    r.antes += Number((state.settings.ajustesStockParrillas||{})[a]||0);
+    state.produccionParrillas.forEach(p=>{ if(p.talla===a) poner(p.fecha, 'entro', p.unidades); });
+    state.ventas.forEach(v=>{ if(v.producto==='parrillas' && v.talla===a) poner(v.fecha, 'salio', v.cmVendidos); });
+  } else if(tipo==='col'){
+    r.antes += Number((state.settings.ajustesStockColchones||{})[a+'|'+b]||0);
+    state.produccionColchones.forEach(p=>{ if(p.tipoColchon===a && p.medida===b) poner(p.fecha, 'entro', p.unidades); });
+    state.ventas.forEach(v=>{ if(v.producto===a && v.medida===b) poner(v.fecha, 'salio', Number(v.cmVendidos)||1); });
+  }
+  correccionesInv(clave).forEach(c=> poner(c.fecha, 'ajuste', c.cantidad));
+  r.queda = r.antes + r.entro - r.salio + r.ajuste;
+  if(Math.abs(r.queda) < 1e-6) r.queda = 0;
+  return r;
+}
 function stockMaterial(nombre){
-  const m = state.materiales.find(m=>m.nombre===nombre);
-  if(!m) return 0;
-  const inicial = Number(m.stockInicial)||0;
-  const entradasTotal = state.entradas.filter(e=>e.material===nombre).reduce((s,e)=>s+Number(e.cantidad),0);
-  const f = state.formula.find(f=>f.material===nombre);
-  const totalCm = state.produccion.reduce((s,p)=>s+Number(p.cmTotal||0),0);
-  const consumoCasata = f ? (Number(f.kgPor100cm)||0) * (totalCm/100) : 0;
-  const ventasSueltas = state.ventas.filter(v=>v.producto==='material_suelto' && v.material===nombre).reduce((s,v)=>s+Number(v.cmVendidos||0),0);
-  return inicial + entradasTotal - consumoCasata - ventasSueltas;
+  return state.materiales.some(m=>m.nombre===nombre) ? movInventario('mat|'+nombre).queda : 0;
 }
 
 function produccionCasata(){
@@ -773,10 +798,7 @@ function produccionCasata(){
 }
 
 function stockCasataTerminada(){
-  const totalProducido = state.produccion.reduce((s,p)=>s+Number(p.cmTotal||0),0);
-  const totalVendido = state.ventas.filter(v=>(!v.producto || v.producto==='casata')).reduce((s,v)=>s+Number(v.cmVendidos||0),0);
-  const ajuste = Number(state.settings.ajusteStockCasata||0);
-  return totalProducido - totalVendido + ajuste;
+  return movInventario('casata').queda;
 }
 
 function tallasParrilla(){
@@ -809,25 +831,13 @@ function produccionColchonPosible(tipoColchon, medida){
   return {unidades: min, limitante};
 }
 
-function stockColchonesTerminados(tipoColchon, medida){
-  const totalProducido = state.produccionColchones.filter(p=>p.tipoColchon===tipoColchon && p.medida===medida).reduce((s,p)=>s+Number(p.unidades||0),0);
-  const totalVendido = state.ventas.filter(v=>v.producto===tipoColchon && v.medida===medida).reduce((s,v)=>s+(Number(v.cmVendidos)||1),0); // cantidad real de colchones de cada renglón
-  const ajustes = state.settings.ajustesStockColchones || {};
-  const ajuste = Number(ajustes[tipoColchon+'|'+medida] || 0);
-  return totalProducido - totalVendido + ajuste;
-}
+function stockColchonesTerminados(tipoColchon, medida){ return movInventario('col|'+tipoColchon+'|'+medida).queda; }
 
 function costoPorUnidadColchon(tipoColchon, medida){
   return state.formulaColchones.filter(r=>r.tipoColchon===tipoColchon && r.medida===medida).reduce((s,r)=> s + costoPromedio(r.material) * (Number(r.cantidadPorUnidad)||0), 0);
 }
 
-function stockParrillasTerminadas(talla){
-  const totalProducido = state.produccionParrillas.filter(p=> !talla || p.talla===talla).reduce((s,p)=>s+Number(p.unidades||0),0);
-  const totalVendido = state.ventas.filter(v=>v.producto==='parrillas' && (!talla || v.talla===talla)).reduce((s,v)=>s+Number(v.cmVendidos||0),0);
-  const ajustes = state.settings.ajustesStockParrillas || {};
-  const ajuste = Number((talla ? ajustes[talla] : Object.values(ajustes).reduce((s,v)=>s+Number(v||0),0)) || 0);
-  return totalProducido - totalVendido + ajuste;
-}
+function stockParrillasTerminadas(talla){ return (talla ? [talla] : TALLAS_PARRILLA).reduce((s,t)=> s + movInventario('par|'+t).queda, 0); }
 
 function costoPorUnidadParrilla(talla){
   return state.formulaParrillas.filter(r=> !talla || r.talla===talla).reduce((s,r)=> s + costoPromedio(r.material) * (Number(r.cantidadPorUnidad)||0), 0);
@@ -852,9 +862,18 @@ function carteraTotal(){
 function abonosDe(ventaId){
   return state.abonos.filter(a=>a.ventaId===ventaId).reduce((s,a)=>s+Number(a.monto||0),0);
 }
-function saldoPendiente(venta){
-  if(venta.formaPago!=='credito') return 0;
-  return Math.max(0, Number(venta.total||0) - abonosDe(venta.id));
+// Lo que debía una venta fiada en una fecha (sin fecha = hoy). Una venta marcada a mano como pagada ya no debe nada.
+function saldoVentaA(venta, corte){
+  if(venta.formaPago!=='credito' || (corte && (venta.fecha||'')>corte)) return 0;
+  if(venta.pagado && venta.fechaPago && (!corte || venta.fechaPago<=corte)) return 0;
+  const abonado = state.abonos.reduce((s,a)=> a.ventaId===venta.id && (!corte || (a.fecha||'')<=corte) ? s+Number(a.monto||0) : s, 0);
+  return Math.max(0, Number(venta.total||0) - abonado);
+}
+function saldoPendiente(venta){ return saldoVentaA(venta); }
+function saldoCompraA(e, corte){
+  if(e.formaPago!=='credito' || (corte && (e.fecha||'')>corte)) return 0;
+  const pagado = state.pagosProveedor.reduce((s,p)=> p.entradaId===e.id && (!corte || (p.fecha||'')<=corte) ? s+Number(p.monto||0) : s, 0);
+  return Math.max(0, costoTotalEntrada(e) - pagado);
 }
 function ventasConSaldoPendiente(){
   return state.ventas.filter(v=> v.formaPago==='credito' && saldoPendiente(v) > 0);
@@ -1047,12 +1066,12 @@ function cuadreCajaDia(fecha){
   };
 }
 
-function costoPromedio(nombre){
+function costoPromedio(nombre, corte){
   const m = state.materiales.find(m=>m.nombre===nombre);
   if(!m) return 0;
   const stockInicial = Number(m.stockInicial)||0;
   const costoInicial = Number(m.costoInicial)||0;
-  const entradasM = state.entradas.filter(e=>e.material===nombre);
+  const entradasM = state.entradas.filter(e=>e.material===nombre && (!corte || (e.fecha||'')<=corte));
   let cantidadTotal = stockInicial;
   let valorTotal = stockInicial * costoInicial;
   entradasM.forEach(e=>{
@@ -1064,7 +1083,7 @@ function costoPromedio(nombre){
   return cantidadTotal>0 ? valorTotal/cantidadTotal : 0;
 }
 function valorInventario(nombre){
-  return stockMaterial(nombre) * costoPromedio(nombre);
+  return Math.max(0, stockMaterial(nombre)) * costoPromedio(nombre);
 }
 function valorInventarioTotal(){
   return state.materiales.reduce((s,m)=>s+valorInventario(m.nombre),0);
@@ -1083,7 +1102,6 @@ function costoPorBloque(cmPorBloque){
 // ---------------- MENÚ SIMPLIFICADO (v22) ----------------
 // =====================================================================
 let producirVista = 'casata';     // casata | parrillas | colchones | formulas
-let invVista = 'materia';         // materia | producto
 let clientesVista = 'resumen';    // resumen | cobrar | directorio
 let informesAnio = null;
 let informesPeriodoCliente = 'anio'; // mes | anio | todo
@@ -1097,7 +1115,7 @@ function costoUnitarioVenta(v){
   const p = v.producto || 'casata';
   if(p==='casata') return costoPorCm();
   if(p==='parrillas') return costoPorUnidadParrilla(v.talla);
-  if(TIPOS_COLCHON.includes(p)) return costoPorUnidadColchon(p, v.medida);
+  if(TIPOS_COLCHON.includes(p) || IDS_CATALOGO.includes(p)) return costoPorUnidadColchon(p, v.medida);
   if(p==='colchon_resorte' || p==='colchon_ortopedico'){
     // Ventas antiguas: promedio del costo de los tipos de esa familia en esa medida
     const talla = Object.keys(TALLA_A_MEDIDA_PARRILLA).find(t=>TALLA_A_MEDIDA_PARRILLA[t]===v.medida) || v.medida;
@@ -1125,16 +1143,26 @@ function resultadoMes(mes){
 // Producto terminado: lista con cantidad, costo unitario y valor
 function productoTerminadoLista(){
   const filas = [];
-  const cas = stockCasataTerminada();
-  filas.push({ nombre:'Casata', cant: cas, unidad:'cm', costo: costoPorCm() });
-  TALLAS_PARRILLA.filter(t=>state.formulaParrillas.some(f=>f.talla===t)).forEach(t=>{
-    filas.push({ nombre:`Parrilla ${t}`, cant: stockParrillasTerminadas(t), unidad:'un.', costo: costoPorUnidadParrilla(t) });
-  });
-  TIPOS_COLCHON.forEach(tipo=> TALLAS_PARRILLA.forEach(m=>{
-    if(!state.formulaColchones.some(f=>f.tipoColchon===tipo && f.medida===m)) return;
-    filas.push({ nombre:`${NOMBRES_TIPOS_COLCHON[tipo]} ${m}`, cant: stockColchonesTerminados(tipo,m), unidad:'un.', costo: costoPorUnidadColchon(tipo,m) });
-  }));
-  return filas.map(f=>({...f, valor: Math.max(0,f.cant) * f.costo}));
+  const poner = (clave, nombre, unidad, costo)=>{ const cant = movInventario(clave).queda; filas.push({clave, nombre, unidad, costo, cant, valor: Math.max(0,cant)*costo}); };
+  poner('casata', 'Casata', 'cm', costoPorCm());
+  const corregidos = new Set((state.settings.ajustesInventario||[]).map(a=>a.item));
+  TALLAS_PARRILLA.filter(t=>state.formulaParrillas.some(f=>f.talla===t) || state.produccionParrillas.some(p=>p.talla===t) || corregidos.has('par|'+t))
+    .forEach(t=> poner('par|'+t, `Parrilla ${t}`, 'un.', costoPorUnidadParrilla(t)));
+  const col = new Set();
+  state.formulaColchones.forEach(f=>col.add(f.tipoColchon+'|'+f.medida));
+  state.produccionColchones.forEach(p=>col.add(p.tipoColchon+'|'+p.medida));
+  Object.keys(state.settings.ajustesStockColchones||{}).forEach(k=>col.add(k));
+  corregidos.forEach(k=>{ if(k.startsWith('col|')) col.add(k.slice(4)); });
+  [...col].sort().forEach(k=>{ const [tipo,med] = k.split('|'); poner('col|'+k, `${nombreTipoColchon(tipo)} ${med}`, 'un.', costoPorUnidadColchon(tipo,med)); });
+  return filas;
+}
+function nombreTipoColchon(t){ return NOMBRES_TIPOS_COLCHON[t] || (IDS_CATALOGO.includes(t) ? PRECIOS_PRODUCTOS[t].label : t); }
+function medidasDeColchon(tipo){ return IDS_CATALOGO.includes(tipo) ? MEDIDAS_CATALOGO : TALLAS_PARRILLA; }
+let prodTipoColchon = null, formulaTipoColchon = null;
+function opcionesTipoColchon(sel){
+  const op = (id)=>`<option value="${id}" ${id===sel?'selected':''}>${nombreTipoColchon(id)}</option>`;
+  return [...new Set(CATALOGO_2026.map(c=>c.linea))].map(l=>`<optgroup label="${l}">${CATALOGO_2026.filter(c=>c.linea===l).map(c=>op(c.id)).join('')}</optgroup>`).join('')
+    + `<optgroup label="Colchones anteriores">${TIPOS_COLCHON.map(op).join('')}</optgroup>`;
 }
 
 // Resumen por cliente (compras, deuda, última compra)
@@ -1164,50 +1192,64 @@ function seg(nombreVar, opciones, actual){
 }
 
 // ---------------- INICIO ----------------
+function suma(lista, fn){ return lista.reduce((s,x)=>s+(Number(fn(x))||0),0); }
+function mesAnterior(mes){ const [a,m] = mes.split('-').map(Number); return m===1 ? `${a-1}-12` : `${a}-${String(m-1).padStart(2,'0')}`; }
+function mesSiguiente(mes){ const [a,m] = mes.split('-').map(Number); return m===12 ? `${a+1}-01` : `${a}-${String(m+1).padStart(2,'0')}`; }
+// Del 28 en adelante se ofrece el informe de este mes; los primeros 10 días, el del mes que cerró
+function mesParaEnviar(){
+  const dia = Number(todayISO().slice(8));
+  const mes = dia>=28 ? mesActual() : dia<=10 ? mesAnterior(mesActual()) : null;
+  let visto = null; try{ visto = localStorage.getItem('nuvoraInformeEnviado'); }catch(e){}
+  return mes && visto!==mes ? mes : null;
+}
 function renderInicio(){
   const mes = mesActual();
-  const delMes = x => (x.fecha||'').startsWith(mes);
-  const vendiMes = state.ventas.filter(delMes).reduce((s,v)=>s+Number(v.total||0),0);
-  const fiadoMes = state.ventas.filter(v=>delMes(v) && v.formaPago==='credito').reduce((s,v)=>s+Number(v.total||0),0);
-  const compreMes = state.entradas.filter(delMes).reduce((s,e)=>s+costoTotalEntrada(e),0);
-  const meDeben = ventasConSaldoPendiente().reduce((s,v)=>s+saldoPendiente(v),0);
-  const leDebo = totalDebemosProveedores();
-  const r = resultadoMes(mes);
+  const vent = ventasDelMes(mes);
+  const vendi = suma(vent, v=>v.total), fiado = suma(vent.filter(v=>v.formaPago==='credito'), v=>v.total);
+  const compre = suma(entradasDelMes(mes), costoTotalEntrada);
+  const meDeben = suma(state.ventas, saldoPendiente), debo = totalDebemosProveedores();
+  const inv = valorInventarioTotal() + suma(productoTerminadoLista(), f=>f.valor);
   const alertas = state.materiales.filter(m=>stockMaterial(m.nombre) < Number(m.stockMinimo||0));
-
-  const movs = movimientosRecientes(25).map(m=>`<tr>
-      <td style="white-space:nowrap">${m.fecha.slice(5)}</td>
-      <td>${m.icono} <b>${m.verbo}</b> ${m.quien ? (m.tipo==='venta'?'a ':m.tipo==='compra'?'a ':'') + esc(m.quien) : ''}${m.detalle?`<br><span style="font-size:10.5px;color:var(--ink-soft)">${esc(m.detalle)}</span>`:''}</td>
+  const pend = tienePermiso('informe') ? mesParaEnviar() : null;
+  const accion = (tab, icono, texto, extra='')=> `<button class="accion" data-goto="${tab}" ${extra}><span>${icono}</span>${texto}</button>`;
+  const tarjeta = (tab, titulo, valor, pista, clase='', extra='')=> `<div class="balance-card ${tienePermiso(tab)?'goto':''}" ${tienePermiso(tab)?`data-goto="${tab}" ${extra}`:''}>
+      <div class="label">${titulo}</div><div class="val ${clase}">${valor}</div><div class="hint">${pista}</div></div>`;
+  const movs = movimientosRecientes(12).map(m=>`<tr>
+      <td style="white-space:nowrap">${fechaCorta(m.fecha)}</td>
+      <td>${m.icono} <b>${esc(m.verbo)}</b> ${m.quien ? 'a '+esc(m.quien) : ''}${m.detalle?`<br><span class="chico">${esc(m.detalle)}</span>`:''}</td>
       <td class="num" style="font-weight:700">${fmtMoney(m.monto)}${m.tag?`<br>${m.tag}`:''}</td></tr>`).join('')
     || `<tr><td class="empty">Aún no hay movimientos</td></tr>`;
-
   return `
+  ${pend ? `<div class="aviso-informe"><div><b>📄 Informe de ${nombreMes(pend)}</b><br>Ventas, compras, inventario y quién nos debe.</div>
+     <button class="add-btn" data-ver-informe="${pend}">Ver y enviar</button></div>` : ''}
+  <div class="acciones">
+    ${tienePermiso('ventas')?accion('ventas','🛍️','Vendí'):''}
+    ${tienePermiso('cuentas')?accion('cuentas','💵','Me abonaron','data-cuentas="medeben"'):''}
+    ${tienePermiso('inventario')?accion('inventario','🚚','Compré'):''}
+    ${tienePermiso('gastos')?accion('gastos','🧾','Gasté'):''}
+  </div>
   <div class="balance-grid">
-    <div class="balance-card goto" data-goto="ventas">
-      <div class="label">Vendí en ${nombreMes(mes)}</div><div class="val">${fmtMoney(vendiMes)}</div>
-      <div class="hint">${fiadoMes>0 ? fmtMoney(fiadoMes)+' fiado' : 'todo de contado'}</div></div>
-    <div class="balance-card goto" data-goto="inventario">
-      <div class="label">Compré en ${nombreMes(mes)}</div><div class="val">${fmtMoney(compreMes)}</div>
-      <div class="hint">materia prima</div></div>
-    <div class="balance-card goto" data-goto="cuentas" data-cuentas="medeben">
-      <div class="label">Me deben</div><div class="val neg">${fmtMoney(meDeben)}</div>
-      <div class="hint">toca para ver quién</div></div>
-    <div class="balance-card goto" data-goto="cuentas" data-cuentas="ledebo">
-      <div class="label">Debo</div><div class="val">${fmtMoney(leDebo)}</div>
-      <div class="hint">compras fiadas</div></div>
+    ${tarjeta('cuentas','Nos deben', fmtMoney(meDeben), 'toca para ver quién', 'neg', 'data-cuentas="medeben"')}
+    ${tarjeta('cuentas','Debemos', fmtMoney(debo), 'a proveedores', '', 'data-cuentas="ledebo"')}
+    ${tarjeta('informe',`Vendido en ${nombreMes(mes).split(' ')[0]}`, fmtMoney(vendi), fiado>0?fmtMoney(fiado)+' fiado':'todo de contado')}
+    ${tarjeta('informe',`Comprado en ${nombreMes(mes).split(' ')[0]}`, fmtMoney(compre), 'materiales')}
+    ${tarjeta('inventarioGeneral','Inventario', fmtMoney(inv), 'lo que hay hoy, a costo')}
+    ${tarjeta('informe','Plata que entró', fmtMoney(cobradoEntre(mes+'-01', mes+'-31')), 'contado + abonos del mes')}
   </div>
-  <div class="card-desc goto" data-goto="informes" style="padding:0 2px 10px;cursor:pointer">
-    ${r.ganancia>=0 ? 'Este mes vas ganando' : 'Este mes vas perdiendo'} <b>${fmtMoney(Math.abs(r.ganancia))}</b> ›</div>
-
-  ${alertas.length ? `<div class="alert-banner goto" data-goto="inventarioGeneral" data-inv="materia">⚠ Material bajo el mínimo:
-      <div class="alert-list">${alertas.map(m=>`${m.nombre} (${fmt(stockMaterial(m.nombre))} ${m.unidad||'kg'})`).join(' · ')}</div></div>` : ''}
-
-  <div class="card">
-    <div class="card-title">Lo último que pasó</div>
-    <table><tbody>${movs}</tbody></table>
-  </div>
-
+  ${alertas.length ? `<div class="alert-banner goto" data-goto="inventarioGeneral">⚠ Se está acabando:
+      <div class="alert-list">${alertas.map(m=>`${esc(m.nombre)} (${fmt(stockMaterial(m.nombre))} ${esc(m.unidad||'kg')})`).join(' · ')}</div></div>` : ''}
+  <div class="card"><div class="card-title">Lo último que pasó</div><table><tbody>${movs}</tbody></table></div>
   ${renderBuscarRemision()}`;
+}
+function fechaCorta(f){ return f ? `${Number(f.slice(8,10))} ${MESES_CORTOS[Number(f.slice(5,7))-1]||''}` : '—'; }
+// Ventas marcadas a mano como pagadas (sin abono registrado): cuentan como cobro en su fecha de pago
+function cobrosManuales(desde, hasta){
+  return state.ventas.filter(v=>v.formaPago==='credito' && v.pagado && v.fechaPago && v.fechaPago>=desde && v.fechaPago<=hasta)
+    .map(v=>({cliente:v.cliente, fecha:v.fechaPago, monto:Math.max(0, Number(v.total||0)-abonosDe(v.id))})).filter(x=>x.monto>0);
+}
+function cobradoEntre(desde, hasta){
+  const en = x=> (x.fecha||'')>=desde && (x.fecha||'')<=hasta;
+  return suma(state.ventas.filter(v=>v.formaPago==='efectivo' && en(v)), v=>v.total) + suma(state.abonos.filter(en), a=>a.monto) + suma(cobrosManuales(desde,hasta), a=>a.monto);
 }
 
 // ---------------- MOVIMIENTOS (ventas, compras, abonos y pagos juntos) ----------------
@@ -1259,33 +1301,33 @@ function nombreMasUsado(nombres){
   const c = {}; nombres.forEach(n=>{ c[n]=(c[n]||0)+1; });
   return Object.keys(c).sort((a,b)=>c[b]-c[a])[0] || '';
 }
-// Por persona: lo fiado que me deben y los abonos
+// Por persona: todo lo que le he vendido, sus abonos y lo que debe
 function cuentasClientes(){
   const g = {};
-  state.ventas.filter(v=>v.formaPago==='credito').forEach(v=>{
+  state.ventas.forEach(v=>{
     const k = normalizarNombre(v.cliente); if(!k) return;
-    if(!g[k]) g[k] = {clave:k, nombres:[], ventas:[], abonos:[], debe:0};
-    g[k].nombres.push(v.cliente); g[k].ventas.push(v); g[k].debe += saldoPendiente(v);
+    if(!g[k]) g[k] = {clave:k, nombres:[], ventas:[], abonos:[], debe:0, total:0};
+    g[k].nombres.push(v.cliente); g[k].ventas.push(v); g[k].debe += saldoPendiente(v); g[k].total += Number(v.total||0);
   });
   state.abonos.forEach(a=>{ const k = normalizarNombre(a.cliente); if(g[k]) g[k].abonos.push(a); });
   Object.values(g).forEach(x=>{ x.nombre = nombreMasUsado(x.nombres); });
   return g;
 }
-// Por persona: lo que compré fiado y lo que le he pagado
+// Por persona: todo lo que le he comprado, lo que le he pagado y lo que le debo
 function cuentasProveedores(){
   const g = {};
-  state.entradas.filter(e=>e.formaPago==='credito').forEach(e=>{
+  state.entradas.forEach(e=>{
     const k = normalizarNombre(e.proveedor||'(sin nombre)');
-    if(!g[k]) g[k] = {clave:k, nombres:[], compras:[], pagos:[], debo:0};
-    g[k].nombres.push(e.proveedor||'(sin nombre)'); g[k].compras.push(e); g[k].debo += saldoPendienteCompra(e);
+    if(!g[k]) g[k] = {clave:k, nombres:[], compras:[], pagos:[], debo:0, total:0};
+    g[k].nombres.push(e.proveedor||'(sin nombre)'); g[k].compras.push(e); g[k].debo += saldoPendienteCompra(e); g[k].total += costoTotalEntrada(e);
   });
-  state.pagosProveedor.forEach(p=>{ const k = normalizarNombre(p.proveedor); if(g[k]) g[k].pagos.push(p); });
+  state.pagosProveedor.forEach(p=>{ const k = normalizarNombre(p.proveedor||'(sin nombre)'); if(g[k]) g[k].pagos.push(p); });
   Object.values(g).forEach(x=>{ x.nombre = nombreMasUsado(x.nombres); });
   return g;
 }
 
 function renderCuentas(){
-  const ops = [{id:'medeben',label:'Me deben'},{id:'ledebo',label:'Debo'},{id:'cruces',label:'Cruce de cuentas'}];
+  const ops = [{id:'medeben',label:'Nos deben'},{id:'ledebo',label:'Debemos'},{id:'cruces',label:'Cruces'}];
   const cli = cuentasClientes(), prov = cuentasProveedores();
   let cuerpo;
   if(cuentasPersona && cuentasVista==='medeben' && cli[cuentasPersona]) cuerpo = renderCuentaCliente(cli[cuentasPersona], prov[cuentasPersona]);
@@ -1294,79 +1336,88 @@ function renderCuentas(){
   else {
     const esCli = cuentasVista==='medeben';
     const lista = Object.values(esCli ? cli : prov)
-      .map(x=>({clave:x.clave, nombre:x.nombre, saldo: esCli ? x.debe : x.debo}))
+      .map(x=>({clave:x.clave, nombre:x.nombre, total:x.total, saldo: esCli ? x.debe : x.debo}))
       .sort((a,b)=> b.saldo-a.saldo || a.nombre.localeCompare(b.nombre));
-    const total = lista.reduce((s,x)=>s+x.saldo,0);
-    const filas = lista.map(x=>`<tr class="goto" data-cta-persona="${esc(x.clave)}" data-cta-row="${esc(x.clave)}" style="cursor:pointer${x.saldo>0?'':';opacity:.55'}">
-        <td>${esc(x.nombre)}</td>
-        <td class="num ${x.saldo>0&&esCli?'neg':''}" style="font-weight:700">${x.saldo>0 ? fmtMoney(x.saldo) : 'Al día'}</td>
-        <td style="width:14px;color:var(--ink-soft)">›</td></tr>`).join('');
-    cuerpo = `<div class="value-card"><div class="name">${esCli ? 'Me deben en total' : 'Debo en total'}</div><div class="amount">${fmtMoney(total)}</div></div>
+    const fila = x=>`<tr class="goto" data-cta-persona="${esc(x.clave)}" data-cta-row="${esc(x.clave)}">
+        <td><b>${esc(x.nombre)}</b><br><span class="chico">${esCli?'Le hemos vendido':'Le hemos comprado'} ${fmtMoney(x.total)}</span></td>
+        <td class="num ${x.saldo>0&&esCli?'neg':''}" style="font-weight:700">${x.saldo>0 ? fmtMoney(x.saldo) : '<span class="tag-ok">Al día</span>'}</td>
+        <td style="width:14px;color:var(--ink-soft)">›</td></tr>`;
+    const conSaldo = lista.filter(x=>x.saldo>0), alDia = lista.filter(x=>!(x.saldo>0));
+    cuerpo = `<div class="value-card"><div class="name">${esCli ? 'Nos deben en total' : 'Debemos en total'}</div><div class="amount">${fmtMoney(suma(lista,x=>x.saldo))}</div>
+        <div class="chico">${conSaldo.length} ${esCli?'cliente':'proveedor'}${conSaldo.length===1?'':(esCli?'s':'es')} con saldo</div></div>
       <div class="card">
+        <div class="card-desc" style="padding-top:12px">Toca a la persona para ver su cuenta y registrar ${esCli ? 'un abono' : 'un pago'}.</div>
         <div class="inf-filtro"><input id="cta-buscar" placeholder="Buscar persona…" value="${esc(cuentasFiltro)}" style="flex:1"></div>
-        <table><tbody>${filas || `<tr><td class="empty">${esCli ? 'No has vendido fiado todavía' : 'No has comprado fiado todavía'}</td></tr>`}</tbody></table>
-        <div class="card-desc">Toca una persona para ver lo que ${esCli ? 'te debe y lo que te ha abonado' : 'le debes y lo que le has pagado'}, y para registrar un abono.</div>
+        <table><tbody>${conSaldo.map(fila).join('') || `<tr><td class="empty">${esCli ? 'Nadie nos debe' : 'No debemos nada'}</td></tr>`}</tbody></table>
+        ${alDia.length ? `<details id="cta-aldia"><summary>Al día (${alDia.length})</summary><table><tbody>${alDia.map(fila).join('')}</tbody></table></details>` : ''}
       </div>`;
   }
   return seg('cuentasVista', ops, cuentasVista) + cuerpo;
 }
 
-function renderCuentaCliente(c, comoProv){
-  const ventas = [...c.ventas].sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||''));
-  const filasV = ventas.map(v=>{ const s = saldoPendiente(v); return `<tr>
-      <td style="white-space:nowrap">${v.fecha}${v.numeroRemision?`<br><span style="font-size:10.5px;color:var(--ink-soft)">${v.numeroRemision}</span>`:''}</td>
-      <td>${esc(detalleVenta(v))}</td>
-      <td class="num">${fmtMoney(v.total)}</td>
-      <td class="num ${s>0?'neg':''}" style="font-weight:700">${s>0?fmtMoney(s):'✓'}</td></tr>`; }).join('');
-  const abonos = agrupar(c.abonos, a=>a.fecha+'|'+(a.observaciones||''))
-    .map(g=>({fecha:g[0].fecha, obs:g[0].observaciones||'', monto:g.reduce((s,x)=>s+Number(x.monto||0),0)}))
-    .sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||''));
-  const totAbonos = abonos.reduce((s,a)=>s+a.monto,0);
-  const filasA = abonos.map(a=>`<tr><td>${a.fecha}</td><td>${esc(a.obs)}</td><td class="num" style="font-weight:700">${fmtMoney(a.monto)}</td></tr>`).join('');
-  const puede = myRole==='admin' || myRole==='administrativo';
-  return `<div class="crumb"><button class="export-btn" data-cta-volver>← Me deben</button></div>
-    <div class="value-card"><div class="name">${esc(c.nombre)} te debe</div><div class="amount">${fmtMoney(c.debe)}</div></div>
-    ${comoProv && comoProv.debo>0 ? `<div class="alert-banner goto" data-goto="cuentas" data-cuentas="cruces">Tú también le debes ${fmtMoney(comoProv.debo)} — ver cruce de cuentas ›</div>` : ''}
-    ${puede && c.debe>0 ? `<div class="card"><div class="card-title">Registrar abono</div>
+function formAbono(boton, id, pregunta, saldo){
+  return `<div class="card"><div class="card-title">${boton}</div>
       <div class="form-grid">
-        <div><label>¿Cuánto abonó?</label><input id="cta-monto" type="number" inputmode="numeric" placeholder="$"></div>
-        <div><label>Nota (opcional)</label><input id="cta-obs" placeholder="Ej: transferencia"></div>
-        <button class="add-btn" id="cta-abonar" data-nombre="${esc(c.nombre)}" style="grid-column:1/-1">Guardar abono</button>
-      </div></div>` : ''}
-    <div class="card"><div class="card-title">Abonos (${fmtMoney(totAbonos)})</div>
-      <table><tbody>${filasA || '<tr><td class="empty">Aún no ha abonado</td></tr>'}</tbody></table></div>
-    <div class="card"><div class="card-title">Lo que le vendí fiado</div>
-      <table><thead><tr><th>Fecha</th><th>Qué</th><th class="num">Valor</th><th class="num">Debe</th></tr></thead>
-      <tbody>${filasV}</tbody></table></div>`;
+        <div><label>${pregunta}</label><input id="cta-monto" type="number" step="any" inputmode="decimal" placeholder="$"></div>
+        <div><label>Fecha</label><input id="cta-fecha" type="date" value="${todayISO()}"></div>
+        <div class="full"><label>Nota (opcional)</label><input id="cta-obs" placeholder="Ej: transferencia"></div>
+        <button class="export-btn" data-cta-todo="${saldo}" style="grid-column:1/-1">Todo lo que falta: ${fmtMoney(saldo)}</button>
+        <button class="add-btn" id="${id}">Guardar ${id==='cta-abonar'?'abono':'pago'}</button>
+      </div></div>`;
+}
+// Abonos o pagos guardados juntos se muestran como uno solo
+function gruposAbono(lista){
+  return agrupar(lista, a=> a.lote || (a.fecha+'|'+(a.observaciones||'')))
+    .map(g=>({fecha:g[0].fecha||'', obs:g[0].observaciones||'', monto:suma(g,x=>x.monto), ids:g.map(x=>x.id)}))
+    .sort((a,b)=>b.fecha.localeCompare(a.fecha));
+}
+function filasAbono(grupos, col){
+  return grupos.map(a=>`<tr><td style="white-space:nowrap">${esc(a.fecha)}</td><td>${esc(a.obs)}</td><td class="num" style="font-weight:700">${fmtMoney(a.monto)}</td>
+    <td style="width:30px">${myRole==='admin'?`<button class="del-btn" data-quitar-abono="${a.ids.join(',')}" data-col="${col}" title="Quitar">✕</button>`:''}</td></tr>`).join('');
+}
+function renderCuentaCliente(c, comoProv){
+  const docs = agrupar(c.ventas, v=>v.numeroRemision ? 'R'+v.numeroRemision : v.id).sort((a,b)=>(b[0].fecha||'').localeCompare(a[0].fecha||''));
+  const filasV = docs.map(g=>{ const v = g[0], s = suma(g, saldoPendiente); return `<tr>
+      <td style="white-space:nowrap">${esc(v.fecha)}${v.numeroRemision?`<br><span class="chico">${esc(v.numeroRemision)}</span>`:''}</td>
+      <td>${g.map(x=>esc(detalleVenta(x))).join('<br>')}</td>
+      <td class="num">${fmtMoney(suma(g,x=>x.total))}</td>
+      <td class="num ${s>0?'neg':''}" style="font-weight:700">${s>0?fmtMoney(s):(v.formaPago==='credito'?'✓':'<span class="tag-ok">Contado</span>')}</td></tr>`; }).join('');
+  const abonos = gruposAbono(c.abonos);
+  const puede = myRole==='admin' || myRole==='administrativo';
+  return `<div class="crumb"><button class="export-btn" data-cta-volver>← Todos</button></div>
+    <div class="value-card"><div class="name">${esc(c.nombre)} ${c.debe>0?'nos debe':'está al día'}</div><div class="amount">${fmtMoney(c.debe)}</div>
+      <div class="chico">Le hemos vendido ${fmtMoney(c.total)} en total</div></div>
+    ${comoProv && comoProv.debo>0 ? `<div class="alert-banner goto" data-goto="cuentas" data-cuentas="cruces">También le debemos ${fmtMoney(comoProv.debo)} — ver cruce ›</div>` : ''}
+    ${puede && c.debe>0 ? formAbono('Registrar abono','cta-abonar','¿Cuánto abonó?', c.debe) : ''}
+    <div class="panel-toolbar" style="gap:8px;justify-content:flex-start">
+      ${c.debe>0?`<button class="export-btn" id="cta-cobrar">💬 Cobrar por WhatsApp</button>`:''}
+      <button class="export-btn" id="cta-estado">📄 Estado de cuenta</button></div>
+    <div class="card"><div class="card-title">Abonos (${fmtMoney(suma(abonos,a=>a.monto))})</div>
+      <table><tbody>${filasAbono(abonos,'abonos') || '<tr><td class="empty">Aún no ha abonado</td></tr>'}</tbody></table></div>
+    <div class="card"><div class="card-title">Lo que le hemos vendido</div>
+      <div style="overflow-x:auto"><table><thead><tr><th>Fecha</th><th>Qué</th><th class="num">Valor</th><th class="num">Debe</th></tr></thead>
+      <tbody>${filasV}</tbody></table></div></div>`;
 }
 
 function renderCuentaProveedor(p, comoCli){
   const compras = [...p.compras].sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||''));
   const filasC = compras.map(e=>{ const s = saldoPendienteCompra(e); return `<tr>
-      <td style="white-space:nowrap">${e.fecha}</td>
+      <td style="white-space:nowrap">${esc(e.fecha)}</td>
       <td>${fmt(e.cantidad)} ${esc(e.unidad||'')} ${esc(e.material)}</td>
       <td class="num">${fmtMoney(costoTotalEntrada(e))}</td>
-      <td class="num" style="font-weight:700">${s>0?fmtMoney(s):'✓'}</td></tr>`; }).join('');
-  const pagos = agrupar(p.pagos, x=>x.fecha+'|'+(x.observaciones||''))
-    .map(g=>({fecha:g[0].fecha, obs:g[0].observaciones||'', monto:g.reduce((s,x)=>s+Number(x.monto||0),0)}))
-    .sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||''));
-  const totPagos = pagos.reduce((s,a)=>s+a.monto,0);
-  const filasP = pagos.map(a=>`<tr><td>${a.fecha}</td><td>${esc(a.obs)}</td><td class="num" style="font-weight:700">${fmtMoney(a.monto)}</td></tr>`).join('');
+      <td class="num" style="font-weight:700">${s>0?fmtMoney(s):(e.formaPago==='credito'?'✓':'<span class="tag-ok">Contado</span>')}</td></tr>`; }).join('');
+  const pagos = gruposAbono(p.pagos);
   const puede = myRole==='admin' || myRole==='administrativo';
-  return `<div class="crumb"><button class="export-btn" data-cta-volver>← Debo</button></div>
-    <div class="value-card"><div class="name">Le debes a ${esc(p.nombre)}</div><div class="amount">${fmtMoney(p.debo)}</div></div>
-    ${comoCli && comoCli.debe>0 ? `<div class="alert-banner goto" data-goto="cuentas" data-cuentas="cruces">${esc(p.nombre)} también te debe ${fmtMoney(comoCli.debe)} — ver cruce de cuentas ›</div>` : ''}
-    ${puede && p.debo>0 ? `<div class="card"><div class="card-title">Registrar pago</div>
-      <div class="form-grid">
-        <div><label>¿Cuánto le pagaste?</label><input id="cta-monto" type="number" inputmode="numeric" placeholder="$"></div>
-        <div><label>Nota (opcional)</label><input id="cta-obs" placeholder="Ej: transferencia"></div>
-        <button class="add-btn" id="cta-pagar" data-nombre="${esc(p.nombre)}" style="grid-column:1/-1">Guardar pago</button>
-      </div></div>` : ''}
-    <div class="card"><div class="card-title">Pagos que le he hecho (${fmtMoney(totPagos)})</div>
-      <table><tbody>${filasP || '<tr><td class="empty">Aún no le has pagado</td></tr>'}</tbody></table></div>
-    <div class="card"><div class="card-title">Lo que le compré fiado</div>
-      <table><thead><tr><th>Fecha</th><th>Qué</th><th class="num">Valor</th><th class="num">Debo</th></tr></thead>
-      <tbody>${filasC}</tbody></table></div>`;
+  return `<div class="crumb"><button class="export-btn" data-cta-volver>← Todos</button></div>
+    <div class="value-card"><div class="name">${p.debo>0?'Le debemos a':'Estamos al día con'} ${esc(p.nombre)}</div><div class="amount">${fmtMoney(p.debo)}</div>
+      <div class="chico">Le hemos comprado ${fmtMoney(p.total)} en total</div></div>
+    ${comoCli && comoCli.debe>0 ? `<div class="alert-banner goto" data-goto="cuentas" data-cuentas="cruces">${esc(p.nombre)} también nos debe ${fmtMoney(comoCli.debe)} — ver cruce ›</div>` : ''}
+    ${puede && p.debo>0 ? formAbono('Registrar pago','cta-pagar','¿Cuánto le pagamos?', p.debo) : ''}
+    <div class="card"><div class="card-title">Pagos que le hemos hecho (${fmtMoney(suma(pagos,a=>a.monto))})</div>
+      <table><tbody>${filasAbono(pagos,'pagosProveedor') || '<tr><td class="empty">Aún no hay pagos</td></tr>'}</tbody></table></div>
+    <div class="card"><div class="card-title">Lo que le hemos comprado</div>
+      <div style="overflow-x:auto"><table><thead><tr><th>Fecha</th><th>Qué</th><th class="num">Valor</th><th class="num">Debemos</th></tr></thead>
+      <tbody>${filasC}</tbody></table></div></div>`;
 }
 
 function renderCruces(cli, prov){
@@ -1374,16 +1425,39 @@ function renderCruces(cli, prov){
     const meDebe = cli[k].debe, leDebo = prov[k].debo, neto = meDebe - leDebo;
     return `<tr><td>${esc(cli[k].nombre)}</td>
       <td class="num">${fmtMoney(meDebe)}</td><td class="num">${fmtMoney(leDebo)}</td>
-      <td class="num" style="font-weight:700">${neto===0 ? 'A paz y salvo' : neto>0 ? `<span class="neg">Te debe ${fmtMoney(neto)}</span>` : `Le debes ${fmtMoney(-neto)}`}</td></tr>`;
+      <td class="num" style="font-weight:700">${neto===0 ? 'A paz y salvo' : neto>0 ? `<span class="neg">Nos debe ${fmtMoney(neto)}</span>` : `Le debemos ${fmtMoney(-neto)}`}</td></tr>`;
   }).join('');
   const consolidar = (myRole==='admin' || myPermisos.includes('consolidacion'))
-    ? `<button class="export-btn" data-goto="consolidacion" style="margin-top:8px">Hacer el cruce (consolidación) ›</button>` : '';
-  return `<div class="card"><div class="card-title">Personas a las que les vendo y les compro</div>
-    <div class="card-desc">Aquí solo se ve cómo quedaría la cuenta si se cruzara. Las cuentas de "Me deben" y "Debo" no cambian hasta que hagas el cruce.</div>
-    <div style="overflow-x:auto"><table><thead><tr><th>Persona</th><th class="num">Me debe</th><th class="num">Le debo</th><th class="num">Cruzado</th></tr></thead>
+    ? `<button class="export-btn" data-goto="consolidacion" style="margin:8px 16px 16px">Ver el detalle ›</button>` : '';
+  return `<div class="card"><div class="card-title">Personas a las que les vendemos y les compramos</div>
+    <div class="card-desc">Así quedaría la cuenta si se cruzara lo que nos deben con lo que les debemos. Es solo para mirar: no cambia nada.</div>
+    <div style="overflow-x:auto"><table><thead><tr><th>Persona</th><th class="num">Nos debe</th><th class="num">Le debemos</th><th class="num">Cruzado</th></tr></thead>
     <tbody>${filas || '<tr><td colspan="4" class="empty">Nadie tiene cuentas cruzadas</td></tr>'}</tbody></table></div>
     ${consolidar}</div>`;
 }
+
+// Guarda todo junto (o todo o nada). Sin internet queda en el teléfono y sube después.
+async function guardarLote(batch){
+  const p = batch.commit();
+  if(navigator.onLine) return p;
+  p.catch(e=>alert('No se pudo subir lo que quedó guardado sin internet: ' + e.message));
+  await new Promise(r=>setTimeout(r,300));
+}
+// Reparte un abono empezando por la venta más antigua. nuevas = ventas que se están creando en el mismo lote.
+function repartirAbono(batch, ventas, monto, fecha, observaciones, nombre){
+  const lote = uid()+uid();
+  let restante = monto, aplicado = 0;
+  for(const {ref, id, cliente, saldo} of ventas){
+    if(restante<=0.004) break;
+    const aplicar = Math.min(restante, saldo);
+    batch.set(db.collection('abonos').doc(), {ventaId:id, cliente, fecha, monto:aplicar, observaciones, lote});
+    if(saldo - aplicar <= 0.004) batch.update(ref, {pagado:true});
+    restante -= aplicar; aplicado += aplicar;
+  }
+  if(aplicado>0) batch.set(db.collection('cuadreCaja').doc(), {fecha, tipo:'Ingreso', concepto:`Abono de ${nombre}`, monto:aplicado, lote});
+  return aplicado;
+}
+function telefonoCliente(clave){ const c = state.clientes.find(x=>normalizarNombre(x.nombre)===clave && x.telefono); return c ? String(c.telefono).replace(/\D/g,'') : ''; }
 
 function attachHandlersCuentas(){
   document.querySelectorAll('[data-cta-persona]').forEach(el=>{
@@ -1398,9 +1472,12 @@ function attachHandlersCuentas(){
       cuentasFiltro = buscar.value;
       const t = normalizarNombre(buscar.value);
       document.querySelectorAll('[data-cta-row]').forEach(r=>{ r.style.display = !t || r.getAttribute('data-cta-row').includes(t) ? '' : 'none'; });
+      const d = document.getElementById('cta-aldia'); if(d && t) d.open = true;
     };
     buscar.oninput = aplicar; aplicar();
   }
+  const todo = document.querySelector('[data-cta-todo]');
+  if(todo) todo.onclick = ()=>{ const i = document.getElementById('cta-monto'); i.value = Math.round(Number(todo.getAttribute('data-cta-todo'))*100)/100; i.dispatchEvent(new Event('input',{bubbles:true})); };
   const leerMonto = (saldo)=>{
     const monto = Number(document.getElementById('cta-monto').value);
     if(!monto || monto<=0){ alert('Escribe el valor.'); return null; }
@@ -1411,41 +1488,73 @@ function attachHandlersCuentas(){
   if(btnAbono) btnAbono.onclick = async ()=>{
     const c = cuentasClientes()[cuentasPersona]; if(!c) return;
     const monto = leerMonto(c.debe); if(monto===null) return;
-    const observaciones = document.getElementById('cta-obs').value.trim();
-    btnAbono.disabled = true;
+    const fecha = document.getElementById('cta-fecha').value || todayISO();
+    const obs = document.getElementById('cta-obs').value.trim();
     try{
-      const pendientes = c.ventas.filter(v=>saldoPendiente(v)>0).sort((a,b)=>(a.fecha||'').localeCompare(b.fecha||''));
-      let restante = monto; const fecha = todayISO();
-      for(const venta of pendientes){
-        if(restante<=0) break;
-        const saldo = saldoPendiente(venta);
-        const aplicar = Math.min(restante, saldo);
-        await db.collection('abonos').add({ventaId:venta.id, cliente:venta.cliente, fecha, monto:aplicar, observaciones});
-        if(saldo - aplicar <= 0) await db.collection('ventas').doc(venta.id).update({pagado:true});
-        restante -= aplicar;
-      }
-      await db.collection('cuadreCaja').add({fecha, tipo:'Ingreso', concepto:`Abono de ${c.nombre}`, monto});
-      alert(`Abono de ${fmtMoney(monto)} registrado.`);
-    }catch(e){ alert('No se pudo registrar el abono: ' + e.message); btnAbono.disabled = false; }
+      const pend = c.ventas.filter(v=>saldoPendiente(v)>0).sort((a,b)=>(a.fecha||'').localeCompare(b.fecha||''))
+        .map(v=>({ref:db.collection('ventas').doc(v.id), id:v.id, cliente:v.cliente, saldo:saldoPendiente(v)}));
+      const batch = db.batch();
+      repartirAbono(batch, pend, monto, fecha, obs, c.nombre);
+      await guardarLote(batch);
+      render();
+      alert(`Abono de ${fmtMoney(monto)} guardado. ${c.debe-monto>0.5 ? `${c.nombre} queda debiendo ${fmtMoney(c.debe-monto)}.` : `${c.nombre} quedó al día.`}`);
+    }catch(e){ alert('No se pudo registrar el abono: ' + e.message); }
   };
   const btnPago = document.getElementById('cta-pagar');
   if(btnPago) btnPago.onclick = async ()=>{
     const p = cuentasProveedores()[cuentasPersona]; if(!p) return;
     const monto = leerMonto(p.debo); if(monto===null) return;
+    const fecha = document.getElementById('cta-fecha').value || todayISO();
     const observaciones = document.getElementById('cta-obs').value.trim();
-    btnPago.disabled = true;
     try{
-      const pendientes = p.compras.filter(e=>saldoPendienteCompra(e)>0).sort((a,b)=>(a.fecha||'').localeCompare(b.fecha||''));
-      let restante = monto; const fecha = todayISO();
-      for(const entrada of pendientes){
-        if(restante<=0) break;
-        const aplicar = Math.min(restante, saldoPendienteCompra(entrada));
-        await db.collection('pagosProveedor').add({entradaId:entrada.id, proveedor:entrada.proveedor||p.nombre, fecha, monto:aplicar, observaciones});
+      const batch = db.batch(), lote = uid()+uid();
+      let restante = monto;
+      for(const e of p.compras.filter(x=>saldoPendienteCompra(x)>0).sort((a,b)=>(a.fecha||'').localeCompare(b.fecha||''))){
+        if(restante<=0.004) break;
+        const aplicar = Math.min(restante, saldoPendienteCompra(e));
+        batch.set(db.collection('pagosProveedor').doc(), {entradaId:e.id, proveedor:e.proveedor||p.nombre, fecha, monto:aplicar, observaciones, lote});
         restante -= aplicar;
       }
-      await db.collection('cuadreCaja').add({fecha, tipo:'Salida', concepto:`Pago a proveedor: ${p.nombre}`, monto});
-      alert(`Pago de ${fmtMoney(monto)} registrado.`);
-    }catch(e){ alert('No se pudo registrar el pago: ' + e.message); btnPago.disabled = false; }
+      batch.set(db.collection('cuadreCaja').doc(), {fecha, tipo:'Salida', concepto:`Pago a proveedor: ${p.nombre}`, monto, lote});
+      await guardarLote(batch);
+      render();
+      alert(`Pago de ${fmtMoney(monto)} guardado. ${p.debo-monto>0.5 ? `Le quedamos debiendo ${fmtMoney(p.debo-monto)} a ${p.nombre}.` : `Quedamos al día con ${p.nombre}.`}`);
+    }catch(e){ alert('No se pudo registrar el pago: ' + e.message); }
+  };
+  // Quitar un abono o pago mal escrito (solo administrador)
+  document.querySelectorAll('[data-quitar-abono]').forEach(b=>{
+    b.onclick = async ()=>{
+      const col = b.getAttribute('data-col'), ids = b.getAttribute('data-quitar-abono').split(',');
+      const docs = state[col].filter(x=>ids.includes(x.id)); if(!docs.length) return;
+      const total = suma(docs, x=>x.monto), quien = docs[0].cliente || docs[0].proveedor || '';
+      if(!confirm(`¿Quitar este ${col==='abonos'?'abono':'pago'} de ${fmtMoney(total)} (${docs[0].fecha})? La deuda vuelve a subir por ese valor.`)) return;
+      try{
+        const batch = db.batch();
+        docs.forEach(d=> batch.delete(db.collection(col).doc(d.id)));
+        if(col==='abonos') [...new Set(docs.map(d=>d.ventaId))].forEach(id=>{ const v = state.ventas.find(x=>x.id===id); if(v && v.pagado && !v.fechaPago) batch.update(db.collection('ventas').doc(id), {pagado:false}); });
+        const caja = docs[0].lote ? state.cuadreCaja.filter(x=>x.lote===docs[0].lote)
+          : state.cuadreCaja.filter(x=>x.fecha===docs[0].fecha && Math.abs(Number(x.monto)-total)<1 && /^(Abono de|Pago a proveedor:)/.test(x.concepto||'') && normalizarNombre(x.concepto).endsWith(normalizarNombre(quien))).slice(0,1);
+        caja.forEach(x=> batch.delete(db.collection('cuadreCaja').doc(x.id)));
+        await guardarLote(batch);
+      }catch(e){ alert('No se pudo quitar: ' + e.message); }
+    };
+  });
+  const cobrar = document.getElementById('cta-cobrar');
+  if(cobrar) cobrar.onclick = ()=>{
+    const c = cuentasClientes()[cuentasPersona]; if(!c) return;
+    let tel = telefonoCliente(c.clave); if(tel.length===10) tel = '57'+tel;
+    const texto = `Hola ${c.nombre}, le saluda Nuvora Comfort. Su saldo pendiente con nosotros es de ${fmtMoney(c.debe)}. Quedamos atentos a su abono. ¡Gracias!`;
+    window.open(`https://wa.me/${tel}?text=${encodeURIComponent(texto)}`, '_blank');
+  };
+  const estado = document.getElementById('cta-estado');
+  if(estado) estado.onclick = ()=>{
+    const c = cuentasClientes()[cuentasPersona]; if(!c) return;
+    const docs = agrupar(c.ventas.filter(v=>v.formaPago==='credito'), v=>v.numeroRemision ? 'R'+v.numeroRemision : v.id).sort((a,b)=>(a[0].fecha||'').localeCompare(b[0].fecha||''));
+    const ab = gruposAbono(c.abonos).reverse();
+    pdfTablas(`Estado de cuenta — ${c.nombre}`, `Al ${todayISO()} · Saldo pendiente: ${fmtMoney(c.debe)}`, [
+      {titulo:'Ventas fiadas', cols:['Fecha','Remisión','Detalle','$Valor','$Debe'], filas:docs.map(g=>[g[0].fecha, g[0].numeroRemision||'', g.map(detalleVenta).join(', '), suma(g,x=>x.total), suma(g,saldoPendiente)]), total:true},
+      {titulo:'Abonos recibidos', cols:['Fecha','Nota','$Abono'], filas:ab.map(a=>[a.fecha,a.obs,a.monto]), total:true}
+    ], `estado-de-cuenta-${c.nombre.replace(/\s+/g,'-')}.pdf`);
   };
 }
 
@@ -1464,30 +1573,170 @@ function renderProducir(){
 
 // ---------------- INVENTARIO ----------------
 function renderInventarioGeneral(){
-  const ops = [{id:'materia',label:'Materia prima'},{id:'producto',label:'Producto terminado'}];
-  let cuerpo = '';
-  if(invVista==='materia'){
-    cuerpo = `<div class="value-card"><div class="name">Valor total de materia prima</div><div class="amount">${fmtMoney(valorInventarioTotal())}</div></div>` + renderMateriales();
-  } else {
-    const pt = productoTerminadoLista();
-    const total = pt.reduce((s,f)=>s+f.valor,0);
-    const filas = pt.map(f=>`<tr><td>${f.nombre}</td>
-      <td class="num" style="font-weight:700;${f.cant<0?'color:var(--red)':''}">${fmt(f.cant)} ${f.unidad}</td>
-      <td class="num">${fmtMoney(f.valor)}</td></tr>`).join('');
-    cuerpo = `<div class="value-card"><div class="name">Valor del producto terminado (a costo)</div><div class="amount">${fmtMoney(total)}</div></div>
-    <div class="card"><div class="card-title">Lo que tienes listo para vender</div>
-      <div class="card-desc">Producido menos vendido. En rojo: se vendió más de lo registrado como producido.</div>
-      <table><thead><tr><th>Producto</th><th class="num">Cantidad</th><th class="num">Valor</th></tr></thead>
-      <tbody>${filas}<tr class="total"><td>Total</td><td></td><td class="num">${fmtMoney(total)}</td></tr></tbody></table></div>
-    <div class="panel-toolbar"><button class="export-btn" id="pt-excel">⬇ Excel</button></div>`;
-    if(myRole==='admin'){
-      // Reutiliza el formulario de corrección de stock de la pantalla anterior
-      const viejo = renderInventarioProductoTerminado();
-      const i = viejo.indexOf('<div class="card">\n    <div class="card-title">Corregir Stock');
-      if(i>=0) cuerpo += viejo.slice(i);
-    }
-  }
-  return seg('invVista', ops, invVista) + cuerpo;
+  const mats = state.materiales.slice().sort((a,b)=>a.nombre.localeCompare(b.nombre)).map(m=>({m, ...movInventario('mat|'+m.nombre), valor:valorInventario(m.nombre)}));
+  const prods = productoTerminadoLista(), sueltos = vendidoSinFabricar();
+  const vMat = suma(mats,x=>x.valor), vProd = suma(prods,x=>x.valor);
+  const filaMat = x=>{ const u = esc(x.m.unidad||'kg'), bajo = x.queda < Number(x.m.stockMinimo||0); return `<tr>
+      <td><b>${esc(x.m.nombre)}</b><br><span class="chico">compramos ${fmt(x.entro)} · usamos/vendimos ${fmt(x.salio)}</span></td>
+      <td class="num ${x.queda<0||bajo?'neg':''}" style="font-weight:700">${fmt(x.queda)} ${u}${bajo&&x.queda>=0?'<br><span class="tag-bajo">poco</span>':''}</td>
+      <td class="num">${fmtMoney(x.valor)}</td></tr>`; };
+  const hayNeg = mats.some(x=>x.queda<0) || prods.some(p=>p.cant<0);
+  const opciones = (g, arr)=> `<optgroup label="${g}">${arr.map(o=>`<option value="${esc(o[0])}">${esc(o[1])}</option>`).join('')}</optgroup>`;
+  return `<div class="value-card"><div class="name">El inventario vale</div><div class="amount">${fmtMoney(vMat+vProd)}</div>
+      <div class="chico">Materiales ${fmtMoney(vMat)} · Productos ${fmtMoney(vProd)} (a precio de costo)</div></div>
+  ${tienePermiso('producir')?`<button class="add-btn ancho" data-goto="producir">＋ Registrar lo que fabricamos</button>`:''}
+  ${hayNeg?`<div class="alert-banner">En rojo hay cantidades por debajo de cero: se usó o vendió más de lo registrado. Falta anotar una compra o una fabricación, o contar y corregir abajo.</div>`:''}
+  <div class="card"><div class="card-title">Materiales</div>
+    <table><thead><tr><th>Material</th><th class="num">Hay</th><th class="num">Vale</th></tr></thead>
+    <tbody>${mats.map(filaMat).join('')||'<tr><td colspan="3" class="empty">Aún no hay materiales</td></tr>'}</tbody></table></div>
+  <div class="card"><div class="card-title">Productos listos para vender</div>
+    <table><thead><tr><th>Producto</th><th class="num">Hay</th><th class="num">Vale</th></tr></thead>
+    <tbody>${prods.map(f=>`<tr><td>${esc(f.nombre)}</td><td class="num ${f.cant<0?'neg':''}" style="font-weight:700">${fmt(f.cant)} ${f.unidad}</td><td class="num">${f.costo>0?fmtMoney(f.valor):'<span class="chico">sin costo</span>'}</td></tr>`).join('')}</tbody></table>
+    <div class="panel-toolbar" style="padding:10px 16px"><button class="export-btn" id="pt-excel">⬇ Excel</button></div></div>
+  ${sueltos.length?`<div class="card"><div class="card-title">Vendidos sin registrar fabricación</div>
+    <div class="card-desc">De estos productos hay ventas, pero nunca se anotó que se fabricaron, así que la app no sabe cuántos quedan ni qué materiales se gastaron.</div>
+    <table><tbody>${sueltos.map(s=>`<tr><td>${esc(s.nombre)}</td><td class="num">${fmt(s.cant)} vendidos</td></tr>`).join('')}</tbody></table></div>`:''}
+  ${myRole==='admin'?`<div class="card"><div class="card-title">Contar y corregir</div>
+    <div class="card-desc">Si contaste y no cuadra, escribe cuánto hay de verdad. No se borra ninguna compra ni venta.</div>
+    <div class="form-grid">
+      <div class="full"><label>¿Qué contaste?</label><select id="inv-item"><option value="">— Elige —</option>
+        ${opciones('Materiales', mats.map(x=>['mat|'+x.m.nombre, `${x.m.nombre} — la app dice ${fmt(x.queda)} ${x.m.unidad||'kg'}`]))}
+        ${opciones('Productos', prods.map(p=>[p.clave, `${p.nombre} — la app dice ${fmt(p.cant)} ${p.unidad}`]))}
+        ${sueltos.some(s=>s.clave)?opciones('Vendidos sin fabricación', sueltos.filter(s=>s.clave).map(s=>[s.clave, s.nombre])):''}</select></div>
+      <div class="full"><label>¿Cuánto hay de verdad?</label><input id="inv-real" type="number" step="any" inputmode="decimal"></div>
+      <button class="add-btn" id="inv-corregir">Guardar conteo</button>
+    </div></div>`:''}`;
+}
+// Productos que se han vendido pero de los que nunca se registró fabricación ni conteo
+function vendidoSinFabricar(desde, hasta){
+  const conocidas = new Set(productoTerminadoLista().map(p=>p.clave)), g = {};
+  state.ventas.forEach(v=>{
+    const p = v.producto||'casata';
+    if(p==='material_suelto' || p==='casata' || (desde && (v.fecha||'')<desde) || (hasta && (v.fecha||'')>hasta)) return;
+    const esCol = TIPOS_COLCHON.includes(p) || IDS_CATALOGO.includes(p);
+    const clave = p==='parrillas' ? 'par|'+v.talla : esCol ? `col|${p}|${v.medida}` : '';
+    if(clave && conocidas.has(clave)) return;
+    const nombre = nombreProducto(p, v.material)+(v.talla?' '+v.talla:'')+(v.medida?' '+v.medida:'');
+    if(!g[nombre]) g[nombre] = {nombre, clave, cant:0};
+    g[nombre].cant += cantidadVenta(v);
+  });
+  return Object.values(g).sort((a,b)=>b.cant-a.cant);
+}
+
+// ---------------- INFORME DEL MES ----------------
+let informeMesSel = null;
+function datosInforme(mes){
+  const desde = mes+'-01', hasta = mes+'-31', en = x=> (x.fecha||'')>=desde && (x.fecha||'')<=hasta;
+  const [a,m] = mes.split('-').map(Number);
+  const finMes = `${mes}-${new Date(a,m,0).getDate()}`, corte = finMes>todayISO() ? todayISO() : finMes;
+  const vent = state.ventas.filter(en), comp = state.entradas.filter(en), gast = state.gastos.filter(en);
+  const abonos = state.abonos.filter(en).concat(cobrosManuales(desde,hasta)), pagos = state.pagosProveedor.filter(en);
+  const personas = {}, provs = {};
+  const per = (g,n)=>{ const k = normalizarNombre(n||'(sin nombre)'); return g[k] = g[k] || {clave:k, nombres:[], mov:0, pago:0, saldo:0, vieja:''}; };
+  state.ventas.forEach(v=>{ const p = per(personas,v.cliente); p.nombres.push(v.cliente||'(sin nombre)'); if(en(v)) p.mov += Number(v.total||0);
+    const s = saldoVentaA(v,hasta); if(s>0){ p.saldo += s; if(!p.vieja || (v.fecha||'')<p.vieja) p.vieja = v.fecha||''; } });
+  abonos.forEach(x=>{ per(personas,x.cliente).pago += Number(x.monto||0); });
+  vent.filter(v=>v.formaPago==='efectivo').forEach(v=>{ per(personas,v.cliente).pago += Number(v.total||0); });
+  state.entradas.forEach(e=>{ const p = per(provs,e.proveedor); p.nombres.push(e.proveedor||'(sin nombre)'); if(en(e)) p.mov += costoTotalEntrada(e); p.saldo += saldoCompraA(e,hasta); });
+  pagos.forEach(x=>{ per(provs,x.proveedor).pago += Number(x.monto||0); });
+  comp.filter(e=>e.formaPago!=='credito').forEach(e=>{ per(provs,e.proveedor).pago += costoTotalEntrada(e); });
+  const lista = g=> Object.values(g).map(p=>({...p, nombre:nombreMasUsado(p.nombres)||p.clave}));
+  const clientes = lista(personas), proveedores = lista(provs);
+  const dias = f=> f ? Math.max(0, Math.round((new Date(corte+'T00:00:00') - new Date(f+'T00:00:00'))/86400000)) : 0;
+  const conAjuste = (n,x)=> x.ajuste ? `${n} (corregido ${x.ajuste>0?'+':''}${fmt(x.ajuste)})` : n;
+  const mats = state.materiales.slice().sort((x,y)=>x.nombre.localeCompare(y.nombre)).map(mt=>{ const x = movInventario('mat|'+mt.nombre, desde, hasta);
+    return {...x, nombre:`${conAjuste(mt.nombre,x)} (${mt.unidad||'kg'})`, valor:Math.max(0,x.queda)*costoPromedio(mt.nombre,hasta)}; });
+  const prods = productoTerminadoLista().map(p=>{ const x = movInventario(p.clave, desde, hasta); return {...x, nombre:conAjuste(p.nombre,x)+(p.unidad==='cm'?' (cm)':''), valor:Math.max(0,x.queda)*p.costo}; })
+    .filter(x=>x.antes||x.entro||x.salio||x.ajuste||x.queda);
+  const contado = suma(vent.filter(v=>v.formaPago==='efectivo'),v=>v.total), vendido = suma(vent,v=>v.total);
+  const comprado = suma(comp,costoTotalEntrada), compContado = suma(comp.filter(e=>e.formaPago!=='credito'),costoTotalEntrada);
+  const r = {mes, corte, vendido, contado, fiado:vendido-contado, abonado:suma(abonos,x=>x.monto), comprado, compContado, compFiado:comprado-compContado,
+    pagado:suma(pagos,x=>x.monto), gastos:suma(gast,g=>g.monto), clientes, proveedores, mats, prods,
+    deben:suma(clientes,c=>c.saldo), debemos:suma(proveedores,c=>c.saldo), inventario:suma(mats,x=>x.valor)+suma(prods,x=>x.valor), res:resultadoMes(mes)};
+  const otrosEntran = suma(state.capital.filter(en),c=>c.monto)+suma(state.ingresosVarios.filter(en),c=>c.monto), otrosSalen = suma(state.pagosCapital.filter(en),c=>c.monto);
+  r.entro = r.contado+r.abonado+otrosEntran; r.salio = r.compContado+r.pagado+r.gastos+otrosSalen;
+  const deudores = clientes.filter(c=>c.saldo>0).sort((x,y)=>y.saldo-x.saldo);
+  // Columnas que empiezan con $ son dinero; con # son cantidades. En la app los nombres se pueden tocar.
+  r.tablas = [
+    {titulo:'Quién nos debe', cols:['Cliente','$Debe','#Días'], filas:deudores.map(c=>[c.nombre,c.saldo,dias(c.vieja)]), claves:deudores.map(c=>c.clave), vista:'medeben', total:[1], vacio:'Nadie nos debe', nota:'Días desde la venta más vieja sin pagar.'},
+    (l=>({titulo:'A quién le vendimos', cols:['Cliente','$Vendido','$Pagó o abonó','$Debe'], filas:l.map(c=>[c.nombre,c.mov,c.pago,c.saldo]), claves:l.map(c=>c.clave), vista:'medeben', total:[1,2,3], vacio:'No hubo ventas'}))(clientes.filter(c=>c.mov||c.pago).sort((x,y)=>y.mov-x.mov)),
+    (l=>({titulo:'A quién le compramos', cols:['Proveedor','$Comprado','$Pagado','$Le debemos'], filas:l.map(c=>[c.nombre,c.mov,c.pago,c.saldo]), claves:l.map(c=>c.clave), vista:'ledebo', total:[1,2,3], vacio:'No hubo compras'}))(proveedores.filter(c=>c.mov||c.pago||c.saldo>0).sort((x,y)=>y.mov-x.mov||y.saldo-x.saldo)),
+    {titulo:'Inventario de materiales', nota:'"Usamos" es lo gastado al fabricar más lo vendido suelto.', cols:['Material','#Había','#Compramos','#Usamos','#Queda','$Vale'], filas:mats.map(x=>[x.nombre,x.antes,x.entro,x.salio,x.queda,x.valor]), total:[5], vacio:'Sin materiales'},
+    {titulo:'Inventario de productos', cols:['Producto','#Había','#Fabricamos','#Vendimos','#Queda','$Vale'], filas:prods.map(x=>[x.nombre,x.antes,x.entro,x.salio,x.queda,x.valor]), total:[5], vacio:'Sin productos registrados'},
+    (l=>({titulo:'Vendidos sin registrar fabricación', cols:['Producto','#Vendidos'], filas:l.map(x=>[x.nombre,x.cant]), oculta:!l.length, nota:'De estos productos no se puede saber cuántos quedan, porque no se anotó su fabricación.'}))(vendidoSinFabricar(desde,hasta)),
+    (l=>({titulo:'Gastos', cols:['Categoría','$Valor'], filas:l, total:[1], vacio:'No hubo gastos'}))(Object.entries(agruparGastosPorCategoria(gast)).sort((x,y)=>y[1]-x[1])),
+    {titulo:'Dinero que entró y salió', cols:['Concepto','$Entró','$Salió'], total:[1,2], filas:[['Ventas de contado',r.contado,0],['Abonos de clientes',r.abonado,0],['Compras de contado',0,r.compContado],['Pagos a proveedores',0,r.pagado],['Gastos',0,r.gastos]].concat(otrosEntran?[['Préstamos, aportes y otros ingresos',otrosEntran,0]]:[], otrosSalen?[['Pagos de préstamos',0,otrosSalen]]:[])}
+  ];
+  r.tablas = r.tablas.filter(t=>!t.oculta);
+  return r;
+}
+function resumenInforme(r){
+  return [['Vendimos',r.vendido],['   De contado',r.contado],['   Fiado',r.fiado],['Nos abonaron',r.abonado],['Compramos',r.comprado],['   De contado',r.compContado],['   Fiado',r.compFiado],
+    ['Pagamos a proveedores',r.pagado],['Gastos',r.gastos],['Nos deben al cierre',r.deben],['Debemos al cierre',r.debemos],['Inventario al cierre (a costo)',r.inventario],['Ganancia aproximada',r.res.ganancia]];
+}
+function notaGanancia(r){ return 'Ganancia aproximada = ventas, menos el costo de los materiales de lo vendido, menos gastos.' + (r.res.sinCosto ? ` Ojo: ${r.res.sinCosto} venta(s) son de productos sin fórmula de costo; la ganancia real es menor.` : ''); }
+function valorCelda(col, v){ return typeof v!=='number' ? (v==null?'':String(v)) : col[0]==='$' ? fmtMoney(v) : fmt(v); }
+function renderInforme(){
+  const mes = informeMesSel || mesActual(), r = datosInforme(mes), actual = mes>=mesActual();
+  const tar = (t,v,p,c='')=>`<div class="balance-card"><div class="label">${t}</div><div class="val ${c}">${fmtMoney(v)}</div><div class="hint">${p}</div></div>`;
+  const tabla = t=>`<div class="card"><div class="card-title">${t.titulo}</div>${t.nota?`<div class="card-desc">${t.nota}</div>`:''}
+    <div style="overflow-x:auto"><table class="informe"><thead><tr>${t.cols.map((c,i)=>`<th class="${i?'num':''}">${c.replace(/^[$#]/,'')}</th>`).join('')}</tr></thead><tbody>
+    ${t.filas.map((f,n)=>`<tr ${t.claves?`class="goto" data-abrir-cuenta="${esc(t.claves[n])}" data-vista="${t.vista}"`:''}>${f.map((v,i)=>`<td class="${i?'num':''} ${typeof v==='number'&&v<0?'neg':''}">${esc(valorCelda(t.cols[i],v))}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${t.cols.length}" class="empty">${t.vacio||'Nada'}</td></tr>`}
+    ${t.total&&t.filas.length?`<tr class="total">${t.cols.map((c,i)=>`<td class="${i?'num':''}">${i===0?'Total':t.total.includes(i)?fmtMoney(suma(t.filas,f=>f[i])):''}</td>`).join('')}</tr>`:''}
+    </tbody></table></div></div>`;
+  return `<div class="mes-nav"><button data-mes="${mesAnterior(mes)}" aria-label="Mes anterior">‹</button><b>${nombreMes(mes)}</b><button data-mes="${mesSiguiente(mes)}" ${actual?'disabled':''} aria-label="Mes siguiente">›</button></div>
+  ${actual?`<div class="chico" style="text-align:center;margin:-6px 0 12px">Va hasta hoy. El mes todavía no ha cerrado.</div>`:''}
+  <div class="acciones dos"><button class="add-btn" id="inf-enviar">📤 Enviar informe (PDF)</button><button class="export-btn" id="inf-excel">⬇ Excel</button></div>
+  <div class="balance-grid">
+    ${tar('Vendimos',r.vendido,`${fmtMoney(r.contado)} contado · ${fmtMoney(r.fiado)} fiado`)}
+    ${tar('Nos abonaron',r.abonado,'de lo fiado')}
+    ${tar('Compramos',r.comprado,`${fmtMoney(r.compContado)} contado · ${fmtMoney(r.compFiado)} fiado`)}
+    ${tar('Gastos',r.gastos,'arriendo, nómina y demás')}
+    ${tar('Nos deben',r.deben,'al cierre','neg')}
+    ${tar('Debemos',r.debemos,'al cierre')}
+    ${tar('Inventario',r.inventario,'al cierre, a costo')}
+    ${tar(r.res.ganancia>=0?'Ganancia aprox.':'Pérdida aprox.',Math.abs(r.res.ganancia),r.res.sinCosto?'incompleta, ver nota':'ventas − costo − gastos',r.res.ganancia>=0?'pos':'neg')}
+  </div>
+  <div class="chico" style="margin:-4px 2px 14px">${notaGanancia(r)}</div>
+  ${r.tablas.map(tabla).join('')}
+  ${tienePermiso('informes')?`<button class="export-btn" data-goto="informes">Ver todo el año y qué producto deja más ›</button>`:''}`;
+}
+// PDF con varias tablas. Columnas con $ = dinero, con # = cantidad
+function pdfTablas(titulo, sub, tablas, archivo, pie){
+  const { jsPDF } = window.jspdf, doc = new jsPDF(), azul = [31,78,121];
+  try{ doc.addImage(LOGO_NUVORA_B64, 'PNG', 14, 8, 20, 20); }catch(e){}
+  doc.setFontSize(15); doc.text(titulo, 38, 16, {maxWidth:158});
+  doc.setFontSize(10); doc.text(sub, 38, 24);
+  let y = 34;
+  tablas.forEach(t=>{
+    if(y > 262){ doc.addPage(); y = 16; }
+    doc.setFontSize(11); doc.setTextColor(...azul); doc.text(t.titulo, 14, y); doc.setTextColor(0);
+    const tot = t.total===true ? t.cols.map((c,i)=>i).filter(i=>t.cols[i][0]==='$') : (t.total||[]);
+    const der = {}; t.cols.forEach((c,i)=>{ if(/^[$#]/.test(c)) der[i] = {halign:'right'}; });
+    doc.autoTable({ startY:y+2, margin:{left:14,right:14,bottom:14}, theme:'striped', styles:{fontSize:8.5,cellPadding:1.7}, headStyles:{fillColor:azul}, footStyles:{fillColor:[217,230,242],textColor:20}, showFoot:'lastPage', columnStyles:der,
+      head:[t.cols.map((c,i)=>({content:c.replace(/^[$#]/,''), styles:der[i]||{}}))],
+      body:t.filas.length ? t.filas.map(f=>f.map((v,i)=>valorCelda(t.cols[i],v))) : [[{content:t.vacio||'Nada', colSpan:t.cols.length}]],
+      foot:tot.length && t.filas.length ? [t.cols.map((c,i)=>({content:i===0?'Total':tot.includes(i)?fmtMoney(suma(t.filas,f=>f[i])):'', styles:der[i]||{}}))] : undefined });
+    y = doc.lastAutoTable.finalY + 5;
+    if(t.nota){ if(y>280){ doc.addPage(); y = 16; } doc.setFontSize(8); doc.setTextColor(90); const l = doc.splitTextToSize(t.nota,182); doc.text(l,14,y); doc.setTextColor(0); y += l.length*3.6; }
+    y += 6;
+  });
+  const n = doc.internal.getNumberOfPages();
+  for(let i=1;i<=n;i++){ doc.setPage(i); doc.setFontSize(8); doc.setTextColor(120); doc.text(`Nuvora Comfort S.A.S. — página ${i} de ${n}`, 14, 291); }
+  return downloadOrShareBlob(doc.output('blob'), archivo, 'application/pdf');
+}
+async function enviarInforme(mes){
+  const r = datosInforme(mes);
+  await pdfTablas(`Informe de ${nombreMes(mes)}`, `Nuvora Comfort S.A.S. — datos al ${r.corte}`,
+    [{titulo:'Resumen', cols:['Concepto','$Valor'], filas:resumenInforme(r), nota:notaGanancia(r)}, ...r.tablas], `Informe-Nuvora-${mes}.pdf`);
+  try{ localStorage.setItem('nuvoraInformeEnviado', mes); }catch(e){}
+}
+function excelInforme(mes){
+  const r = datosInforme(mes), wb = XLSX.utils.book_new();
+  [{titulo:'Resumen', cols:['Concepto','$Valor'], filas:resumenInforme(r).map(f=>[f[0].trim(),f[1]])}, ...r.tablas].forEach(t=>
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([t.cols.map(c=>c.replace(/^[$#]/,'')), ...t.filas.map(f=>f.map(v=>typeof v==='number'?Math.round(v*100)/100:v))]), t.titulo.slice(0,31)));
+  const tipo = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+  return downloadOrShareBlob(new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})],{type:tipo}), `Informe-Nuvora-${mes}.xlsx`, tipo);
 }
 
 // ---------------- CLIENTES ----------------
@@ -1617,25 +1866,51 @@ function initInformesChart(){
   });
 }
 
-// ---------------- MÁS (pantallas anteriores) ----------------
+// ---------------- MÁS ----------------
 function renderMas(){
-  const sec = SECUNDARIAS.filter(t=>tienePermiso(t.id));
-  return (sec.length ? `<div class="card"><div class="card-title">Producción, inventario e informes</div>
-    <div class="mas-grid" style="padding:0 16px 16px">${sec.map(t=>`<button data-goto="${t.id}">${t.label}</button>`).join('')}</div></div>` : '')
-  + `<div class="card"><div class="card-title">Otras pantallas</div>
-    <div class="card-desc">Las pantallas anteriores siguen aquí con todos sus datos, por si las necesitas.</div>
-    <div class="mas-grid" style="padding:0 16px 16px">${legacyPermitidas().filter(t=>!['ventas','inventario'].includes(t.id))
-      .map(t=>`<button data-goto="${t.id}">${t.label}</button>`).join('')}</div></div>`;
+  const botones = l=> l.map(t=>`<button data-goto="${t.id}">${t.label}</button>`).join('');
+  const usar = [{id:'producir',label:'🏭 Producir'},{id:'gastos',label:'🧾 Gastos'},{id:'contactos',label:'👥 Clientes y proveedores'},{id:'materiales',label:'📦 Materiales'},{id:'formulas',label:'🧪 Fórmulas'},{id:'informes',label:'📈 Todo el año'},{id:'usuarios',label:'🔑 Usuarios y respaldo'}]
+    .filter(t=> t.id==='usuarios' ? myRole==='admin' : tienePermiso(t.id));
+  const otras = legacyPermitidas().concat(SECUNDARIAS.filter(t=>tienePermiso(t.id)))
+    .filter(t=>!usar.some(u=>u.id===t.id) && !ALL_TABS.some(a=>a.id===t.id));
+  return `<div class="card"><div class="card-title">Más opciones</div><div class="mas-grid" style="padding:6px 16px 16px">${botones(usar)}</div></div>
+  ${otras.length?`<div class="card"><details><summary>Pantallas anteriores</summary>
+    <div class="card-desc">Siguen aquí con todos sus datos, por si las necesitas.</div>
+    <div class="mas-grid" style="padding:0 16px 16px">${botones(otras)}</div></details></div>`:''}`;
 }
 
 // ---------------- HANDLERS NUEVOS ----------------
 function attachHandlersNuevos(){
+  document.querySelectorAll('[data-ver-informe]').forEach(b=>{ b.onclick = ()=>{ informeMesSel = b.getAttribute('data-ver-informe'); activeTab = 'informe'; render(); window.scrollTo(0,0); }; });
+  document.querySelectorAll('[data-mes]').forEach(b=>{ b.onclick = ()=>{ informeMesSel = b.getAttribute('data-mes'); render(); }; });
+  document.querySelectorAll('[data-abrir-cuenta]').forEach(f=>{ f.onclick = ()=>{ if(!tienePermiso('cuentas')) return; cuentasVista = f.getAttribute('data-vista'); cuentasPersona = f.getAttribute('data-abrir-cuenta'); activeTab = 'cuentas'; render(); window.scrollTo(0,0); }; });
+  const conAviso = fn=> async ()=>{ try{ await fn(); }catch(e){ alert('No se pudo generar el archivo: ' + e.message); } };
+  const enviar = document.getElementById('inf-enviar');
+  if(enviar) enviar.onclick = conAviso(()=>enviarInforme(informeMesSel||mesActual()));
+  const infExcel = document.getElementById('inf-excel');
+  if(infExcel) infExcel.onclick = conAviso(()=>excelInforme(informeMesSel||mesActual()));
+  const pcTipo = document.getElementById('pc-tipo');
+  if(pcTipo) pcTipo.onchange = ()=>{ prodTipoColchon = pcTipo.value; render(); };
+  const fcTipo = document.getElementById('fc-tipo');
+  if(fcTipo) fcTipo.onchange = ()=>{ formulaTipoColchon = fcTipo.value; render(); };
+  const invBtn = document.getElementById('inv-corregir');
+  if(invBtn) invBtn.onclick = async ()=>{
+    const item = document.getElementById('inv-item').value, txt = document.getElementById('inv-real').value;
+    if(!item){ alert('Elige qué contaste.'); return; }
+    if(txt==='' || Number(txt)<0){ alert('Escribe cuánto hay de verdad.'); return; }
+    const hay = movInventario(item).queda, real = Number(txt), cantidad = Math.round((real-hay)*1000)/1000;
+    if(!cantidad){ alert('La app ya tiene esa cantidad. No hay nada que corregir.'); return; }
+    if(!confirm(`La app dice ${fmt(hay)} y va a quedar en ${fmt(real)}. ¿Guardar?`)) return;
+    try{
+      await db.collection('settings').doc('config').set({ajustesInventario: firebase.firestore.FieldValue.arrayUnion({id:uid(), item, fecha:todayISO(), cantidad, por:myNombre})}, {merge:true});
+      render(); alert('Conteo guardado.');
+    }catch(e){ alert('No se pudo guardar: ' + e.message); }
+  };
   document.querySelectorAll('[data-seg]').forEach(b=>{
     b.onclick = ()=>{
       const v = b.getAttribute('data-val');
       const n = b.getAttribute('data-seg');
       if(n==='producirVista') producirVista = v;
-      if(n==='invVista') invVista = v;
       if(n==='clientesVista') clientesVista = v;
       if(n==='cuentasVista'){ cuentasVista = v; cuentasPersona = null; }
       render(); window.scrollTo(0,0);
@@ -1643,8 +1918,6 @@ function attachHandlersNuevos(){
   });
   document.querySelectorAll('[data-goto]').forEach(el=>{
     el.onclick = ()=>{
-      const inv = el.getAttribute('data-inv');
-      if(inv) invVista = inv;
       if(el.getAttribute('data-goto')==='clientes') clientesVista = 'resumen';
       const cv = el.getAttribute('data-cuentas');
       if(cv){ cuentasVista = cv; cuentasPersona = null; }
@@ -1677,21 +1950,62 @@ function attachHandlersNuevos(){
 }
 
 // ---------------- RENDER ----------------
+// Lo que la persona está escribiendo no se pierde cuando llegan datos nuevos de la nube
+let borrador = {}, esperaDatos = null, guardando = false;
+document.getElementById('panels').addEventListener('input', e=>{ if(e.target.id && e.target.type!=='checkbox') borrador[e.target.id] = e.target.value; });
 function render(){
+  borrador = {};
+  pintar();
+}
+function renderDatos(){
+  if(esperaDatos) return;
+  esperaDatos = setTimeout(()=>{
+    esperaDatos = null;
+    const panel = document.getElementById('panels'), campos = ()=>[...panel.querySelectorAll('input,select,textarea')];
+    const act = document.activeElement, pos = panel.contains(act) ? campos().indexOf(act) : -1, idAct = act && act.id;
+    const abiertos = [...panel.querySelectorAll('details')].map(d=>d.open);
+    let cursor = null; try{ cursor = act.selectionStart; }catch(e){}
+    pintar();
+    Object.keys(borrador).forEach(id=>{ const el = document.getElementById(id); if(el && panel.contains(el)){ el.value = borrador[id]; if(el.oninput && id.startsWith('v-')) el.oninput(); } });
+    panel.querySelectorAll('details').forEach((d,i)=>{ if(abiertos[i]) d.open = true; });
+    if(pos>=0){ const el = (idAct && document.getElementById(idAct)) || campos()[pos]; if(el){ el.focus({preventScroll:true}); if(cursor!=null) try{ el.setSelectionRange(cursor,cursor); }catch(e){} } }
+  }, 40);
+}
+// Un toque doble no guarda dos veces
+function protegerBotones(){
+  document.querySelectorAll('#panels .add-btn').forEach(b=>{
+    const f = b.onclick; if(!f) return;
+    b.onclick = async (ev)=>{
+      if(guardando) return;
+      guardando = true; const soltar = setTimeout(()=>{ guardando = false; }, 8000);
+      const antes = borrador; borrador = {};
+      try{ const quedo = document.contains(b); await f.call(b, ev); if(quedo && document.contains(b)) borrador = Object.assign({}, antes, borrador); }
+      finally{ clearTimeout(soltar); guardando = false; }
+    };
+  });
+}
+function pintar(){
   if(!currentUser || !myRole || myRole==='sin-asignar') return;
   renderNav();
   renderPanels();
+  protegerBotones();
 }
 
+const ICONOS_NAV = {inicio:'🏠', ventas:'🛍️', inventario:'🚚', cuentas:'💵', inventarioGeneral:'📦', informe:'📊', producir:'🏭'};
 function renderNav(){
   const nav = document.getElementById('nav');
   nav.innerHTML = '';
   const tabs = getTabsForCurrentUser();
-  tabs.forEach(t=>{
+  document.getElementById('masBtn').style.display = tabs.some(t=>t.id==='mas') ? '' : 'none';
+  document.getElementById('masBtn').onclick = ()=>{ activeTab = 'mas'; render(); window.scrollTo(0,0); };
+  const visibles = tabs.filter(t=>t.id!=='mas');
+  nav.style.display = document.body.style.paddingBottom = '';
+  if(visibles.length<2 && !tabs.some(t=>t.id==='mas')) nav.style.display = 'none';
+  visibles.forEach(t=>{
     const b = document.createElement('button');
-    b.textContent = t.label;
-    b.className = (t.id===activeTab || (t.id==='mas' && esPestanaLegacy(activeTab))) ? 'active' : '';
-    b.onclick = ()=>{ activeTab = t.id; render(); };
+    b.innerHTML = `<span class="ico">${ICONOS_NAV[t.id]||'•'}</span><span>${t.label}</span>`;
+    b.className = t.id===activeTab ? 'active' : '';
+    b.onclick = ()=>{ activeTab = t.id; cuentasPersona = null; if(t.id==='informe') informeMesSel = null; render(); window.scrollTo(0,0); };
     nav.appendChild(b);
   });
 }
@@ -1702,6 +2016,8 @@ function renderPanels(){
   const div = document.createElement('div');
   div.className = 'panel active';
   if(esPestanaLegacy(activeTab) && (myRole==='admin' || myRole==='administrativo')) div.innerHTML = `<div class="crumb"><button class="export-btn" data-goto="mas">← Más</button></div>`;
+  if(porCargar.size && ['inicio','cuentas','inventarioGeneral','informe'].includes(activeTab)){ panels.innerHTML = '<div class="empty" style="padding:50px 0">Cargando los datos…</div>'; return; }
+  if(activeTab==='informe') div.innerHTML = renderInforme();
   if(activeTab==='inicio') div.innerHTML = renderInicio();
   if(activeTab==='cuentas') div.innerHTML = renderCuentas();
   if(activeTab==='producir') div.innerHTML += renderProducir();
@@ -1729,10 +2045,12 @@ function renderPanels(){
   if(activeTab==='reportes') div.innerHTML += renderReportes();
   if(activeTab==='usuarios') div.innerHTML += renderUsuarios();
   panels.appendChild(div);
-  if(activeTab==='materiales' || (activeTab==='inventarioGeneral' && invVista==='materia')) initMaterialesChart();
+  // Sin la librería de gráficas (mala señal) la app sigue funcionando
+  const hayGraficas = typeof Chart!=='undefined';
+  if(hayGraficas && activeTab==='materiales') initMaterialesChart();
   if(activeTab==='informes') initInformesChart();
-  if(activeTab==='finanzas'){ initPLChart(); initBalanceChart(); initReporteChart(); }
-  if(activeTab==='reportes') initReportesProductoChart();
+  if(hayGraficas && activeTab==='finanzas'){ initPLChart(); initBalanceChart(); initReporteChart(); }
+  if(hayGraficas && activeTab==='reportes') initReportesProductoChart();
   attachHandlers();
   attachSearchFilters();
   attachHandlersNuevos();
@@ -2131,13 +2449,14 @@ function renderFormulaParrillas(){
 
 function renderFormulaColchones(){
   const canEdit = myRole==='admin';
-  const medidaOptions = TALLAS_PARRILLA.map(t=>`<option value="${t}">${t}</option>`).join('');
-  const tipoColchonOptions = TIPOS_COLCHON.map(t=>`<option value="${t}">${NOMBRES_TIPOS_COLCHON[t]}</option>`).join('');
+  if(!formulaTipoColchon) formulaTipoColchon = CATALOGO_2026[0].id;
+  const medidaOptions = medidasDeColchon(formulaTipoColchon).map(t=>`<option value="${t}">${t}</option>`).join('');
+  const tipoColchonOptions = opcionesTipoColchon(formulaTipoColchon);
   const materialOptions = state.materiales.map(m=>`<option value="${m.nombre}">${m.nombre} (${m.unidad||'kg'})</option>`).join('');
 
-  let bloques = TIPOS_COLCHON.map(tipo=>{
-    const tiene140 = state.formulaColchones.some(f=>f.tipoColchon===tipo && f.medida==='1.40');
-    const bloquesPorMedida = TALLAS_PARRILLA.map(medida=>{
+  let bloques = IDS_CATALOGO.concat(TIPOS_COLCHON).map(tipo=>{
+    const tiene140 = state.formulaColchones.some(f=>f.tipoColchon===tipo && (f.medida==='1.40' || f.medida==='1.40 x 1.90'));
+    const bloquesPorMedida = medidasDeColchon(tipo).map(medida=>{
       const filas = state.formulaColchones.filter(f=>f.tipoColchon===tipo && f.medida===medida);
       if(filas.length===0) return '';
       let filaRows = filas.map(f=>{
@@ -2163,9 +2482,9 @@ function renderFormulaColchones(){
         <table><thead><tr><th>Material</th><th>Cantidad/unidad</th><th></th></tr></thead><tbody>${filaRows}</tbody></table>`;
     }).join('');
     if(!bloquesPorMedida) return '';
-    return `<div class="card"><div class="card-title">${NOMBRES_TIPOS_COLCHON[tipo]}</div>
+    return `<div class="card"><div class="card-title">${nombreTipoColchon(tipo)}</div>
       ${bloquesPorMedida}
-      ${(canEdit && tiene140) ? `<div style="padding:0 16px 16px;"><button class="export-btn" data-generar-otras-medidas="${tipo}" style="width:100%;">⚙️ Generar automáticamente 1.00, 1.60 y 2.00 (proporcional a la de 1.40)</button></div>` : ''}
+      ${(canEdit && tiene140) ? `<div style="padding:0 16px 16px;"><button class="export-btn" data-generar-otras-medidas="${tipo}" style="width:100%;">⚙️ Generar automáticamente las otras medidas (proporcional a la de 1.40)</button></div>` : ''}
     </div>`;
   }).join('');
   if(!bloques) bloques = `<div class="card"><div class="empty">Sin fórmula de colchones aún — agrega una abajo, empezando por la medida 1.40 (así puedes generar el resto automático).</div></div>`;
@@ -2274,18 +2593,19 @@ let editandoProduccionColchonId = null;
 // ---------- Producción Ensamblador (Colchones: Resorte / Ortopédico, por medida) ----------
 function renderProduccionEnsamblador(){
   const canEdit = myRole==='admin' || myRole==='produccion';
-  const medidaOptions = TALLAS_PARRILLA.map(t=>`<option value="${t}">${t}</option>`).join('');
-  const tipoOptions = TIPOS_COLCHON.map(t=>`<option value="${t}">${NOMBRES_TIPOS_COLCHON[t]}</option>`).join('');
+  if(!prodTipoColchon) prodTipoColchon = CATALOGO_2026[0].id;
+  const medidaOptions = medidasDeColchon(prodTipoColchon).map(t=>`<option value="${t}">${t}</option>`).join('');
+  const tipoOptions = opcionesTipoColchon(prodTipoColchon);
 
   let resumen = [];
-  TIPOS_COLCHON.forEach(tipo=>{
-    TALLAS_PARRILLA.forEach(medida=>{
+  TIPOS_COLCHON.concat(IDS_CATALOGO).forEach(tipo=>{
+    medidasDeColchon(tipo).forEach(medida=>{
       const tieneFormula = state.formulaColchones.some(f=>f.tipoColchon===tipo && f.medida===medida);
       if(!tieneFormula) return;
       const {unidades, limitante} = produccionColchonPosible(tipo, medida);
       const stockT = stockColchonesTerminados(tipo, medida);
       resumen.push(`<div class="balance-card">
-        <div class="label">${NOMBRES_TIPOS_COLCHON[tipo]} ${medida} — producibles hoy</div>
+        <div class="label">${nombreTipoColchon(tipo)} ${medida} — producibles hoy</div>
         <div class="val">${unidades===null?'—':fmt(unidades)} un.</div>
         <div style="font-size:10.5px;color:var(--ink-soft);margin-top:2px;">Limitado por: ${limitante||'—'} · Stock terminado: ${fmt(stockT)} un.</div>
       </div>`);
@@ -2306,7 +2626,7 @@ function renderProduccionEnsamblador(){
     }
     return `<tr>
       <td>${p.fecha}</td>
-      <td>${NOMBRES_TIPOS_COLCHON[p.tipoColchon]||p.tipoColchon} ${p.medida||''}</td>
+      <td>${nombreTipoColchon(p.tipoColchon)} ${p.medida||''}</td>
       <td class="num">${fmt(p.unidades)} un.</td>
       <td>${myRole==='admin' ? `<button class="del-btn" data-editar-produccion-colchon="${p.id}" title="Editar">✏️</button><button class="del-btn" data-del-col="produccionColchones" data-id="${p.id}">✕</button>` : ''}</td>
     </tr>${filaEdicion}`;
@@ -2328,7 +2648,7 @@ function renderProduccionEnsamblador(){
 
   <div class="card">
     <div class="card-title">Producción Ensamblador (Colchones)</div>
-    <div class="card-desc">Reporta cuántos colchones ensamblaste, de qué tipo y medida. El consumo de materiales se descuenta solo, del inventario compartido.</div>
+    <div class="card-desc">Reporta cuántos colchones ensamblaste, de qué tipo y medida. Los materiales se descuentan solos si ese colchón tiene su fórmula (Más → Fórmulas).</div>
     <table><thead><tr><th>Fecha</th><th>Tipo/Medida</th><th>Unidades</th><th></th></tr></thead>
     <tbody>${prodRows}</tbody></table>
     ${formHtml}
@@ -2493,18 +2813,18 @@ function renderInventario(){
     </div>` : '';
 
   const formHtml = canEdit ? `<div class="card">
-    <div class="card-title">${d.editando ? `✏️ Editando remisión ${d.numero||''}` : 'Nueva entrada de inventario'}</div>
-    ${d.desdeFoto ? `<div class="alert-banner" style="margin:0 16px 10px;background:var(--blue-bg);color:var(--blue);border-color:var(--blue)">📷 Esta compra se llenó desde la factura. Revisa que esté bien y toca <b>Guardar entrada</b>.${d.lineas.some(l=>l.nuevo && !state.materiales.some(m=>m.nombre===l.material)) ? `<br>Se van a crear estos materiales nuevos: <b>${d.lineas.filter(l=>l.nuevo && !state.materiales.some(m=>m.nombre===l.material)).map(l=>l.material).join(', ')}</b>. Si alguno ya existe con otro nombre, cámbialo en su línea.` : ''}</div>` : ''}
-    <div class="card-desc">${d.editando ? 'Cambia lo que necesites (proveedor, fecha, cantidades, costos), agrega o quita líneas y toca Guardar cambios. El stock se recalcula solo.' : 'Llena el encabezado, agrega una línea por cada material que llegó y guarda. Todo queda en una sola remisión y suma al stock.'}</div>
+    <div class="card-title">${d.editando ? `✏️ Editando remisión ${d.numero||''}` : 'Nueva compra'}</div>
+    ${d.desdeFoto ? `<div class="alert-banner" style="margin:0 16px 10px;background:var(--blue-bg);color:var(--blue);border-color:var(--blue)">📷 Esta compra se llenó desde la factura. Revisa que esté bien y toca <b>Guardar compra</b>.${d.lineas.some(l=>l.nuevo && !state.materiales.some(m=>m.nombre===l.material)) ? `<br>Se van a crear estos materiales nuevos: <b>${d.lineas.filter(l=>l.nuevo && !state.materiales.some(m=>m.nombre===l.material)).map(l=>l.material).join(', ')}</b>. Si alguno ya existe con otro nombre, cámbialo en su línea.` : ''}</div>` : ''}
+    <div class="card-desc">${d.editando ? 'Cambia lo que necesites (proveedor, fecha, cantidades, costos), agrega o quita líneas y toca Guardar cambios. El stock se recalcula solo.' : 'Pon a quién le compraste y qué llegó. Suma solo al inventario.'}</div>
     <div class="form-grid">
       <div class="full"><label>Proveedor</label>
-        <select id="dc-proveedor"><option value="">-- Selecciona proveedor --</option>${provOpts}</select>
+        <select id="dc-proveedor"><option value="">— Elige el proveedor —</option><option value="__nuevo__">＋ Proveedor nuevo…</option>${provOpts}</select>
       </div>
       <div><label>Fecha</label><input id="dc-fecha" type="date" value="${d.fecha||todayISO()}"></div>
       <div><label>Pago</label>
         <div class="seg" style="display:flex; gap:4px; margin:0;">
           <button type="button" data-dc-forma="efectivo" class="${d.forma!=='credito'?'on':''}" style="flex:1; min-width:0; padding:8px 4px;">Contado</button>
-          <button type="button" data-dc-forma="credito" class="${d.forma==='credito'?'on':''}" style="flex:1; min-width:0; padding:8px 4px;">Crédito</button>
+          <button type="button" data-dc-forma="credito" class="${d.forma==='credito'?'on':''}" style="flex:1; min-width:0; padding:8px 4px;">Fiado</button>
         </div>
       </div>
       <div class="full"><label>Observaciones</label><input id="dc-obs" value="${escAttr(d.obs)}" placeholder="Ej: factura 1234, llegó con 2 rollos dañados"></div>
@@ -2517,7 +2837,7 @@ function renderInventario(){
     </div>
     <div class="doc-total-bar"><span>TOTAL REMISIÓN</span><span class="num" id="doc-total">${fmtMoney(totalDocCompra())}</span></div>
     <div class="form-grid" style="padding-top:4px;">
-      <button class="add-btn" id="dc-guardar">${d.editando ? '💾 Guardar cambios' : '💾 Guardar entrada'}</button>
+      <button class="add-btn" id="dc-guardar">${d.editando ? '💾 Guardar cambios' : '✔ Guardar compra'}</button>
       <button class="export-btn" id="dc-cancelar" style="grid-column:1/-1;">${d.editando ? 'Cancelar edición' : 'Limpiar formulario'}</button>
     </div>
   </div>` : '';
@@ -2552,9 +2872,9 @@ function renderInventario(){
       + `</tbody></table></div>`;
   }
 
-  return `${toolbar}${formHtml}
+  return `${formHtml}${toolbar}
   <div class="card">
-    <div class="card-title">Remisiones de compra</div>
+    <div class="card-title">Compras registradas</div>
     <div class="card-desc">Cada remisión agrupa todos sus materiales.${soloAdmin?' Toca ✏️ para abrirla arriba y modificarla, o ✕ para anularla completa.':''}</div>
     <div style="padding:0 16px 10px;"><input id="doc-buscar" value="${escAttr(buscaDocCompra)}" placeholder="🔎 Buscar por número, proveedor o material" style="width:100%; font-size:13px; padding:8px 9px; border:1px solid var(--line); border-radius:4px; background:var(--paper);"></div>
     <table><thead><tr><th>N°</th><th>Proveedor / Detalle</th><th>Total</th><th></th></tr></thead>
@@ -2871,14 +3191,15 @@ function generarRemisionRecibidoPDF(entrada){
   const blob = doc.output('blob');
   downloadOrShareBlob(blob, `remision-recibido-${numero}-${(entrada.proveedor||'proveedor').replace(/\s+/g,'-')}.pdf`, 'application/pdf');
 }
-let ventaProducto = 'casata';
+let ventasFiltro = '', ventasVer = 30;
+let ventaProducto = CATALOGO_2026[0].id;
 let ventaTalla = TALLAS_PARRILLA[0];
 let ventaTipoParrilla = 'estandar';
 let ventaMedida = null;
 let ventaMaterialSel = null;
 // Carrito: varios artículos en una misma remisión
 let carritoVenta = [];
-let ventaCab = {cliente:null, fecha:null, forma:'efectivo', obs:''};
+let ventaCab = {cliente:null, fecha:null, forma:'credito', obs:'', abono:''}; // casi todo se vende fiado
 let carritoCompra = [];
 let compraCab = {fecha:null, forma:'efectivo', proveedor:'', obs:''};
 let docCompra = null;
@@ -2967,9 +3288,6 @@ function renderInventarioProductoTerminado(){
 
 function renderVentas(){
   const canEdit = myRole==='admin' || myRole==='administrativo';
-  const stockTerminado = stockCasataTerminada();
-  const stockParrillas = stockParrillasTerminadas();
-
   // --- Historial de ventas ---
   const filaDeVenta = {};
   state.ventas.forEach(v=>{
@@ -2978,17 +3296,14 @@ function renderVentas(){
     let estado;
     if(v.formaPago==='efectivo'){
       estado = `<span class="tag-ok">Efectivo</span>`;
-    } else if(v.pagado){
+    } else if(!(saldoPendiente(v)>0)){
       estado = `<span class="tag-ok">Pagado</span>`;
     } else {
-      const dias = diasDeuda(v);
-      estado = dias > 30
-        ? `<span class="tag-bajo">⚠ ${dias}d cartera</span>`
-        : `<span style="color:var(--blue-dark); font-weight:600; font-size:11px;">Crédito · ${dias}d</span>`;
+      estado = `<span class="tag-bajo">Debe ${fmtMoney(saldoPendiente(v))}</span><br><span class="chico">${diasDeuda(v)} días</span>`;
     }
-    const marcarBtn = (canEdit && v.formaPago==='credito' && !v.pagado)
-      ? `<button class="del-btn" data-pagar-id="${v.id}" title="Marcar como pagado" style="color:var(--green);">✓</button>` : '';
-    const deshacerBtn = (canEdit && v.formaPago==='credito' && v.pagado)
+    const marcarBtn = (canEdit && saldoPendiente(v)>0)
+      ? `<button class="del-btn" data-pagar-id="${v.id}" title="Pagó todo" style="color:var(--green);">✓</button>` : '';
+    const deshacerBtn = (canEdit && v.formaPago==='credito' && v.pagado && v.fechaPago)
       ? `<button class="del-btn" data-despagar-id="${v.id}" title="Deshacer: volver a crédito pendiente" style="color:var(--red);">↩</button>` : '';
     const remisionBtn = `<button class="del-btn" data-remision="${v.id}" title="Generar remisión" style="color:var(--blue);">🖨</button>`;
     const editarBtn = myRole==='admin' ? `<button class="del-btn" data-editar-venta="${v.id}" title="Editar">✏️</button>` : '';
@@ -3028,7 +3343,9 @@ function renderVentas(){
   // Una remisión = un bloque, con todos sus productos debajo
   const gruposRem = new Map();
   state.ventas.forEach(v=>{ const k = v.numeroRemision ? 'R'+v.numeroRemision : v.id; if(!gruposRem.has(k)) gruposRem.set(k, []); gruposRem.get(k).push(v); });
-  let ventaRows = [...gruposRem.values()].map(g=>{
+  const filtroV = normalizarNombre(ventasFiltro);
+  const remVisibles = [...gruposRem.values()].filter(g=> !filtroV || g.some(x=>normalizarNombre(x.cliente).includes(filtroV) || normalizarNombre(x.numeroRemision).includes(filtroV)));
+  let ventaRows = remVisibles.slice(0,ventasVer).map(g=>{
     const v = g[0];
     const total = g.reduce((a,x)=>a+Number(x.total||0),0);
     return `<tr style="background:var(--blue-bg)">
@@ -3039,7 +3356,8 @@ function renderVentas(){
   }).join('');
   if(!ventaRows) ventaRows = `<tr><td colspan="5" class="empty">Sin ventas registradas aún</td></tr>`;
 
-  const clienteOptions = state.clientes.map(c=>`<option value="${c.nombre}" ${c.nombre===ventaCab.cliente?'selected':''}>${c.nombre}</option>`).join('');
+  const clienteOptions = (ventaCab.cliente && !state.clientes.some(c=>c.nombre===ventaCab.cliente) ? `<option selected value="${esc(ventaCab.cliente)}">${esc(ventaCab.cliente)} (nuevo)</option>` : '')
+    + state.clientes.slice().sort((a,b)=>String(a.nombre).localeCompare(String(b.nombre))).map(c=>`<option value="${esc(c.nombre)}" ${c.nombre===ventaCab.cliente?'selected':''}>${esc(c.nombre)}</option>`).join('');
   const totalCarritoVenta = carritoVenta.reduce((a,it)=>a+it.total,0);
   const carritoVentaHtml = carritoVenta.length ? `
       <div class="full" style="border:1px solid var(--line); border-radius:6px; padding:8px; background:var(--paper);">
@@ -3086,24 +3404,23 @@ function renderVentas(){
 
   const formHtml = canEdit ? `
   <div class="card">
-    <div class="card-title">Nueva remisión</div>
+    <div class="card-title">1. ¿A quién y cómo paga?</div>
     <div class="form-grid">
-      <div class="full"><label>1. Cliente</label>
-        <select id="v-cliente">${clienteOptions || '<option value="">Agrega un cliente primero</option>'}</select>
+      <div class="full"><label>Cliente</label>
+        <select id="v-cliente"><option value="">— Elige el cliente —</option><option value="__nuevo__">＋ Cliente nuevo…</option>${clienteOptions}</select>
       </div>
       <div><label>Fecha</label><input id="v-fecha" type="date" value="${ventaCab.fecha || todayISO()}"></div>
-      <div>
-        <label>¿Cómo paga?</label>
-        <select id="v-forma">
-          <option value="efectivo" ${ventaCab.forma!=='credito'?'selected':''}>Contado</option>
-          <option value="credito" ${ventaCab.forma==='credito'?'selected':''}>Fiado</option>
-        </select>
+      <div><label>¿Cómo paga?</label>
+        <div class="seg" style="margin:0">
+          <button type="button" data-v-forma="credito" class="${ventaCab.forma==='credito'?'on':''}">Fiado</button>
+          <button type="button" data-v-forma="efectivo" class="${ventaCab.forma!=='credito'?'on':''}">Contado</button>
+        </div>
       </div>
+      ${ventaCab.forma==='credito'?`<div class="full"><label>¿Dejó algún abono? (opcional)</label><input id="v-abono" type="number" step="any" inputmode="decimal" placeholder="$" value="${esc(ventaCab.abono||'')}"></div>`:''}
     </div>
   </div>
   <div class="card">
-    <div class="card-title">2. Productos de esta remisión</div>
-    <div class="card-desc">Agrega todos los productos que lleva el cliente. Todos salen en la misma remisión.</div>
+    <div class="card-title">2. ¿Qué lleva?</div>
     <div class="form-grid">
       ${carritoVentaHtml || `<div class="full empty" style="padding:8px 0">Aún no has agregado productos</div>`}
       <div class="full"><label>Producto</label>
@@ -3134,30 +3451,26 @@ function renderVentas(){
       <div><label>${esMaterialForm ? `Cantidad (${ventaMaterialSel ? (state.materiales.find(m=>m.nombre===ventaMaterialSel)||{}).unidad||'kg' : 'kg/ml'})` : (esUnidadesForm?'Cantidad':'Cm')}</label><input id="v-cm" type="number" step="any" inputmode="decimal"></div>
       <div><label>${esUnidadesForm || esMaterialForm ? 'Precio unidad ($)' : 'Precio por cm ($)'}</label><input id="v-precio" type="number" step="any" inputmode="numeric" value="${precioAuto}" data-lista="${precioAuto}"></div>
       <div class="full" style="font-size:11px;color:var(--ink-soft);margin-top:-4px">${precioAuto ? `Precio de lista: ${fmtMoney(precioAuto)}. Si a este cliente le das un precio especial, escríbelo encima.` : 'Escribe el precio.'}</div>
-      <button class="export-btn" id="v-add-item" style="grid-column:1/-1;font-weight:700">＋ Agregar a la remisión</button>
+      <button class="export-btn" id="v-add-item" style="grid-column:1/-1;font-weight:700">＋ Agregar otro producto</button>
     </div>
   </div>
   <div class="card">
     <div class="form-grid">
       <div class="full"><label>Observaciones (opcional)</label><input id="v-obs" value="${(ventaCab.obs||'').replace(/"/g,'&quot;')}" placeholder="Ej: entregar en la tarde"></div>
-      <button class="add-btn" id="v-add" style="grid-column:1/-1">✔ Guardar remisión${carritoVenta.length?` · ${carritoVenta.length} producto${carritoVenta.length>1?'s':''} · ${fmtMoney(totalCarritoVenta)}`:''}</button>
+      <button class="add-btn" id="v-add" data-suma="${totalCarritoVenta}" data-n="${carritoVenta.length}" style="grid-column:1/-1">✔ Guardar venta${carritoVenta.length?` · ${carritoVenta.length} producto${carritoVenta.length>1?'s':''} · ${fmtMoney(totalCarritoVenta)}`:''}</button>
     </div>
   </div>` : '';
 
   const toolbar = canEdit ? `<div class="panel-toolbar"><button class="export-btn" id="export-ventas">⬇ Excel</button> <button class="export-btn" id="export-ventas-pdf">⬇ PDF</button></div>` : '';
 
-  return `${toolbar}
-  <div class="balance-grid">
-    <div class="balance-card"><div class="label">Casata en stock terminado</div><div class="val">${fmt(stockTerminado)} cm</div></div>
-    <div class="balance-card"><div class="label">Parrillas en stock terminado</div><div class="val">${fmt(stockParrillas)} un.</div></div>
-  </div>
-
-  ${formHtml}
+  return `${formHtml}
 
   <div class="card">
-    <div class="card-title">Remisiones</div>
+    <div class="card-title">Ventas registradas</div>${toolbar.replace('panel-toolbar"','panel-toolbar" style="padding:0 16px;gap:8px;justify-content:flex-start"')}
+    <div class="inf-filtro"><input id="v-buscar" placeholder="Buscar cliente o remisión…" value="${esc(ventasFiltro)}" style="flex:1"></div>
     <table><thead><tr><th>Producto</th><th>Cant.</th><th>Valor</th><th>Estado</th><th></th></tr></thead>
     <tbody>${ventaRows}</tbody></table>
+    ${remVisibles.length>ventasVer?`<div style="padding:10px 16px 14px"><button class="export-btn" id="v-mas" style="width:100%">Ver más (${remVisibles.length-ventasVer})</button></div>`:''}
   </div>`;
 }
 
@@ -4275,34 +4588,22 @@ function renderActivos(){
 
 function renderGastos(){
   const canEdit = myRole==='admin' || myRole==='administrativo';
-  let rows = state.gastos.slice().sort((a,b)=> b.fecha.localeCompare(a.fecha)).map(g=>{
-    return `<tr>
-      <td>${g.fecha}<br><span style="font-size:10.5px;color:var(--ink-soft)">${g.categoria}</span></td>
-      <td>${g.descripcion||''}</td>
-      <td class="num">${fmtMoney(g.monto)}</td>
-      <td><button class="del-btn" data-del-col="gastos" data-id="${g.id}">✕</button></td>
-    </tr>`;
-  }).join('');
-  if(!rows) rows = `<tr><td colspan="4" class="empty">Sin gastos registrados aún</td></tr>`;
-  const catOptions = CATEGORIAS_GASTO.map(c=>`<option value="${c}">${c}</option>`).join('');
-  const totalGastosGeneral = state.gastos.reduce((s,g)=>s+Number(g.monto||0),0);
-
-  return `<div class="hero-card" style="background:var(--red);">
-    <div class="label">Total gastos históricos</div>
-    <div class="amount">${fmtMoney(totalGastosGeneral)}</div>
-  </div>
-  <div class="card">
-    <div class="card-title">Registrar Gasto</div>
-    <div class="card-desc">Arriendo, servicios públicos, nómina, transporte y demás costos del negocio. (No pongas aquí compras de materia prima — eso va en "Cargar Inventario").</div>
-    <table><thead><tr><th>Fecha/Categoría</th><th>Descripción</th><th>Monto</th><th></th></tr></thead><tbody>${rows}</tbody></table>
-    ${canEdit ? `<div class="form-grid">
+  const mes = mesActual();
+  const rows = state.gastos.slice().sort((a,b)=> (b.fecha||'').localeCompare(a.fecha||'')).slice(0,100).map(g=>`<tr>
+      <td style="white-space:nowrap">${esc(g.fecha)}</td><td><b>${esc(g.categoria)}</b><br><span class="chico">${esc(g.descripcion)}</span></td>
+      <td class="num">${fmtMoney(g.monto)}</td><td>${canEdit?`<button class="del-btn" data-del-col="gastos" data-id="${g.id}">✕</button>`:''}</td></tr>`).join('')
+    || `<tr><td colspan="4" class="empty">Sin gastos registrados aún</td></tr>`;
+  return `<div class="value-card"><div class="name">Gastos de ${nombreMes(mes)}</div><div class="amount">${fmtMoney(suma(gastosDelMes(mes),g=>g.monto))}</div></div>
+  ${canEdit ? `<div class="card"><div class="card-title">Registrar gasto</div>
+    <div class="card-desc">Arriendo, servicios, nómina, transporte… Las compras de material van en "Comprar".</div>
+    <div class="form-grid">
       <div><label>Fecha</label><input id="g-fecha" type="date" value="${todayISO()}"></div>
-      <div><label>Categoría</label><select id="g-categoria">${catOptions}</select></div>
-      <div class="full"><label>Descripción</label><input id="g-descripcion" placeholder="Ej: Arriendo bodega julio"></div>
-      <div class="full"><label>Monto ($)</label><input id="g-monto" type="number" step="any"></div>
-      <button class="add-btn" id="g-add">+ Registrar gasto</button>
-    </div>` : ''}
-  </div>`;
+      <div><label>¿En qué?</label><select id="g-categoria">${CATEGORIAS_GASTO.map(c=>`<option>${c}</option>`).join('')}</select></div>
+      <div class="full"><label>Detalle (opcional)</label><input id="g-descripcion" placeholder="Ej: arriendo bodega julio"></div>
+      <div class="full"><label>Valor</label><input id="g-monto" type="number" step="any" inputmode="decimal" placeholder="$"></div>
+      <button class="add-btn" id="g-add">Guardar gasto</button>
+    </div></div>` : ''}
+  <div class="card"><div class="card-title">Últimos gastos</div><table><tbody>${rows}</tbody></table></div>`;
 }
 
 function renderAdministrativo(){
@@ -5105,6 +5406,10 @@ function attachHandlers(){
     btn.onclick = async ()=>{
       const col = btn.getAttribute('data-del-col');
       const id = btn.getAttribute('data-id');
+      if(col==='ventas' && abonosDe(id)>0){ alert(`Esta venta tiene abonos por ${fmtMoney(abonosDe(id))}. Para no perder esa plata de la cuenta, primero quita esos abonos en Cuentas.`); return; }
+      const mat = col==='materiales' && state.materiales.find(m=>m.id===id);
+      if(mat && state.entradas.some(e=>e.material===mat.nombre)){ alert('Este material tiene compras registradas, así que no se puede borrar.'); return; }
+      if(!confirm('¿Seguro que quieres borrar esto? No se puede recuperar.')) return;
       try{ await db.collection(col).doc(id).delete(); }
       catch(e){ alert('No se pudo borrar: ' + e.message); }
     };
@@ -5250,10 +5555,10 @@ function attachHandlers(){
   document.querySelectorAll('[data-generar-otras-medidas]').forEach(btn=>{
     btn.onclick = async ()=>{
       const tipo = btn.getAttribute('data-generar-otras-medidas');
-      const filasBase = state.formulaColchones.filter(f=>f.tipoColchon===tipo && f.medida==='1.40');
+      const filasBase = state.formulaColchones.filter(f=>f.tipoColchon===tipo && (f.medida==='1.40' || f.medida==='1.40 x 1.90'));
       if(!filasBase.length){ alert('Primero carga la fórmula de la medida 1.40 para este tipo.'); return; }
-      const medidasDestino = ['1.00','1.60','2.00'];
-      if(!confirm(`Esto va a generar (o reemplazar) la fórmula de 1.00, 1.60 y 2.00 para "${NOMBRES_TIPOS_COLCHON[tipo]}", calculada en proporción a la de 1.40. ¿Continuar?`)) return;
+      const medidasDestino = medidasDeColchon(tipo).filter(m=>!m.startsWith('1.40'));
+      if(!confirm(`Esto va a generar (o reemplazar) la fórmula de ${medidasDestino.join(', ')} para "${nombreTipoColchon(tipo)}", calculada en proporción a la de 1.40. ¿Continuar?`)) return;
       try{
         const batch = db.batch();
         // Borra fórmulas previas de esas medidas para ese tipo (para no duplicar)
@@ -5273,7 +5578,7 @@ function attachHandlers(){
           });
         });
         await batch.commit();
-        alert('Fórmulas generadas para 1.00, 1.60 y 2.00.');
+        alert('Listo: se generaron las otras medidas.');
       }catch(e){ alert('No se pudo generar: ' + e.message); }
     };
   });
@@ -5376,7 +5681,15 @@ function attachHandlers(){
   // ======== Entrada de inventario tipo documento (editable) ========
   if(docCompra){
     const dcProv = document.getElementById('dc-proveedor');
-    if(dcProv) dcProv.onchange = ()=>{ docCompra.proveedor = dcProv.value; };
+    if(dcProv) dcProv.onchange = ()=>{
+      if(dcProv.value==='__nuevo__'){
+        const n = (prompt('Nombre del proveedor nuevo:')||'').trim();
+        const ya = state.proveedoresCatalogo.find(p=>normalizarNombre(p.nombre)===normalizarNombre(n));
+        if(n) docCompra.proveedor = ya ? ya.nombre : n;
+        render(); return;
+      }
+      docCompra.proveedor = dcProv.value;
+    };
     const dcFecha = document.getElementById('dc-fecha');
     if(dcFecha) dcFecha.onchange = ()=>{ docCompra.fecha = dcFecha.value; };
     const dcObs = document.getElementById('dc-obs');
@@ -5477,7 +5790,7 @@ function attachHandlers(){
           await batch.commit();
           docCompra = nuevoDocCompra();
           render();
-          alert(`Remisión ${numeroRecibido} guardada con ${lineas.length} material${lineas.length>1?'es':''}.`);
+          alert(`Compra ${numeroRecibido} guardada por ${fmtMoney(total)}.${d.forma==='credito'?` Queda en lo que le debemos a ${d.proveedor}.`:''}`);
         } else {
           const idsQuedan = lineas.filter(l=>l.id).map(l=>l.id);
           const idsBorrar = d.idsOriginales.filter(id=>!idsQuedan.includes(id));
@@ -5899,7 +6212,14 @@ function attachHandlers(){
 
   // Guardar encabezado de la remisión (se conserva mientras agregas artículos)
   const vCli = document.getElementById('v-cliente');
-  if(vCli){ if(!ventaCab.cliente) ventaCab.cliente = vCli.value; vCli.onchange = ()=>{ ventaCab.cliente = vCli.value; }; }
+  if(vCli){ vCli.onchange = ()=>{
+    if(vCli.value==='__nuevo__'){
+      const n = (prompt('Nombre del cliente nuevo:')||'').trim();
+      const ya = state.clientes.find(c=>normalizarNombre(c.nombre)===normalizarNombre(n));
+      if(n) ventaCab.cliente = ya ? ya.nombre : n;
+      render(); return;
+    }
+    ventaCab.cliente = vCli.value; }; }
   const vFec = document.getElementById('v-fecha');
   if(vFec) vFec.onchange = ()=>{ ventaCab.fecha = vFec.value; };
   const vFor = document.getElementById('v-forma');
@@ -5940,22 +6260,43 @@ function attachHandlers(){
     btn.onclick = ()=>{ carritoVenta.splice(Number(btn.getAttribute('data-quitar-item-venta')),1); render(); };
   });
 
+  document.querySelectorAll('[data-v-forma]').forEach(b=>{ b.onclick = ()=>{ ventaCab.forma = b.getAttribute('data-v-forma'); render(); }; });
+  const vAbono = document.getElementById('v-abono');
+  if(vAbono) vAbono.oninput = ()=>{ ventaCab.abono = vAbono.value; };
+  const vBuscar = document.getElementById('v-buscar');
+  if(vBuscar) vBuscar.oninput = ()=>{ ventasFiltro = vBuscar.value; const n = vBuscar.selectionStart; render(); const e = document.getElementById('v-buscar'); if(e){ e.focus(); try{ e.setSelectionRange(n,n); }catch(x){} } };
+  const vMasFilas = document.getElementById('v-mas');
+  if(vMasFilas) vMasFilas.onclick = ()=>{ ventasVer += 60; render(); };
+
   const vAdd = document.getElementById('v-add');
+  const totalBoton = ()=>{
+    const c = Number((document.getElementById('v-cm')||{}).value)||0, x = c*(Number((document.getElementById('v-precio')||{}).value)||0);
+    const n = Number(vAdd.dataset.n)+(c>0?1:0), t = Number(vAdd.dataset.suma)+x;
+    vAdd.textContent = '✔ Guardar venta' + (n ? ` · ${fmtMoney(t)}` : '');
+  };
+  if(vAdd){ ['v-cm','v-precio'].forEach(id=>{ const el = document.getElementById(id); if(el) el.oninput = totalBoton; }); totalBoton(); }
   if(vAdd) vAdd.onclick = async ()=>{
     // Si dejaste un artículo escrito sin agregarlo, se incluye automáticamente
-    const pendiente = document.getElementById('v-cm') && document.getElementById('v-cm').value ? leerItemVenta(true) : null;
+    let pendiente = null;
+    if(document.getElementById('v-cm') && document.getElementById('v-cm').value){ pendiente = leerItemVenta(false); if(!pendiente) return; }
     const items = pendiente ? [...carritoVenta, pendiente] : [...carritoVenta];
-    const cliente = document.getElementById('v-cliente').value;
+    const cliente = ventaCab.cliente;
     const fecha = document.getElementById('v-fecha').value || todayISO();
-    const formaPago = document.getElementById('v-forma').value;
+    const formaPago = ventaCab.forma==='credito' ? 'credito' : 'efectivo';
     const observaciones = document.getElementById('v-obs') ? document.getElementById('v-obs').value.trim() : '';
     if(!cliente){ alert('Elige el cliente.'); return; }
-    if(!items.length){ alert('Agrega al menos un artículo a la remisión.'); return; }
-    vAdd.disabled = true;
+    if(!items.length){ alert('Agrega al menos un producto con su cantidad.'); return; }
+    if(items.some(it=>!(it.total>0)) && !confirm('Hay un producto sin precio (queda en $0). ¿Guardar así?')) return;
+    const total = suma(items, it=>it.total);
+    const abono = formaPago==='credito' ? Number(ventaCab.abono)||0 : 0;
+    if(abono<0 || abono > total+0.5){ alert(`El abono no puede ser mayor que la venta (${fmtMoney(total)}).`); return; }
+    if(!navigator.onLine){ alert('No hay internet. Para guardar una venta se necesita conexión, porque la app le pone el número de remisión. Lo que escribiste sigue aquí: inténtalo cuando vuelva la señal.'); if(pendiente){ carritoVenta.push(pendiente); render(); } return; }
     try{
       const numeroRemision = await obtenerSiguienteNumeroRemision();
       const batch = db.batch();
-      items.forEach(it=>{
+      if(!state.clientes.some(c=>normalizarNombre(c.nombre)===normalizarNombre(cliente))) batch.set(db.collection('clientes').doc(), {nombre:cliente, telefono:'', documento:'', email:'', direccion:''});
+      const nuevas = items.map(it=>{
+        const ref = db.collection('ventas').doc();
         const data = {
           cliente, fecha, producto: it.producto, cmVendidos: it.cmVendidos, precioPorCm: it.precioPorCm,
           total: it.total, formaPago, pagado: formaPago==='efectivo', observaciones,
@@ -5965,17 +6306,20 @@ function attachHandlers(){
         if(it.medida) data.medida = it.medida;
         if(it.material) data.material = it.material;
         if(it.precioEspecial){ data.precioEspecial = true; data.precioLista = it.precioLista; }
-        batch.set(db.collection('ventas').doc(), data);
+        batch.set(ref, data);
+        return {ref, id:ref.id, cliente, saldo:it.total};
       });
+      if(abono>0) repartirAbono(batch, nuevas, Math.min(abono,total), fecha, 'Abono al comprar', cliente);
       await batch.commit();
       carritoVenta = [];
-      ventaCab.obs = '';
-      render();
-      if(confirm(`Remisión ${numeroRemision} guardada con ${items.length} producto${items.length>1?'s':''}. ¿La imprimes ahora?`)){
-        const una = state.ventas.find(v=>v.numeroRemision===numeroRemision) || {cliente, fecha, formaPago, numeroRemision, observaciones, ...items[0]};
+      ventaCab = {cliente:null, fecha:null, forma:'credito', obs:'', abono:''};
+      render(); window.scrollTo(0,0);
+      const cuenta = formaPago==='credito' ? ` ${cliente} queda debiendo ${fmtMoney(total-abono)} de esta venta.` : '';
+      if(confirm(`Venta ${numeroRemision} guardada por ${fmtMoney(total)}.${cuenta}\n\n¿Quieres la remisión en PDF?`)){
+        const una = state.ventas.find(v=>v.numeroRemision===numeroRemision) || {cliente, fecha, formaPago, numeroRemision, observaciones, creadoPor:myNombre, ...items[0]};
         try{ generarRemisionPDF(una); }catch(e){ alert('No se pudo generar la remisión: ' + e.message); }
       }
-    }catch(e){ alert('No se pudo registrar la venta: ' + e.message); vAdd.disabled = false; }
+    }catch(e){ alert('No se pudo guardar la venta: ' + e.message); if(pendiente){ carritoVenta.push(pendiente); render(); } }
   };
 
   document.querySelectorAll('[data-editar-venta]').forEach(btn=>{
@@ -5987,6 +6331,7 @@ function attachHandlers(){
   document.querySelectorAll('[data-guardar-venta]').forEach(btn=>{
     btn.onclick = async ()=>{
       const id = btn.getAttribute('data-guardar-venta');
+      const vieja = state.ventas.find(x=>x.id===id) || {};
       const cliente = document.getElementById('edit-v-cliente').value;
       const fecha = document.getElementById('edit-v-fecha').value;
       const cmVendidos = Number(document.getElementById('edit-v-cm').value);
@@ -5994,9 +6339,11 @@ function attachHandlers(){
       const formaPago = document.getElementById('edit-v-forma').value;
       const observaciones = document.getElementById('edit-v-obs').value.trim();
       if(!cliente || !cmVendidos) return;
+      if(formaPago==='efectivo' && abonosDe(id)>0){ alert('Esta venta ya tiene abonos, por eso debe seguir como fiada. Si fue de contado, primero quita los abonos en Cuentas.'); return; }
       try{
         await db.collection('ventas').doc(id).update({
-          cliente, fecha, cmVendidos, precioPorCm, total: cmVendidos*precioPorCm, formaPago, observaciones
+          cliente, fecha, cmVendidos, precioPorCm, total: cmVendidos*precioPorCm, formaPago, observaciones,
+          pagado: formaPago==='efectivo' || !!(vieja.formaPago==='credito' && vieja.pagado && vieja.fechaPago) || (abonosDe(id)>0 && abonosDe(id)>=cmVendidos*precioPorCm)
         });
         editandoVentaId = null;
         render();
@@ -6006,7 +6353,10 @@ function attachHandlers(){
 
   document.querySelectorAll('[data-pagar-id]').forEach(btn=>{
     btn.onclick = async ()=>{
-      try{ await db.collection('ventas').doc(btn.getAttribute('data-pagar-id')).update({pagado:true, fechaPago: todayISO()}); }
+      const v = state.ventas.find(x=>x.id===btn.getAttribute('data-pagar-id')); if(!v) return;
+      const saldo = saldoPendiente(v);
+      if(!confirm(`¿${v.cliente} pagó los ${fmtMoney(saldo)} que faltaban de esta venta? Se registra como abono de hoy.`)) return;
+      try{ const batch = db.batch(); repartirAbono(batch, [{ref:db.collection('ventas').doc(v.id), id:v.id, cliente:v.cliente, saldo}], saldo, todayISO(), 'Pagó todo', v.cliente); await guardarLote(batch); }
       catch(e){ alert('No se pudo actualizar: ' + e.message); }
     };
   });
@@ -6176,10 +6526,13 @@ function attachHandlers(){
     const categoria = document.getElementById('g-categoria').value;
     const descripcion = document.getElementById('g-descripcion').value.trim();
     const monto = document.getElementById('g-monto').value;
-    if(!monto) return;
+    if(!(Number(monto)>0)){ alert('Escribe el valor del gasto.'); return; }
     try{
-      await db.collection('gastos').add({fecha, categoria, descripcion, monto:Number(monto)});
-      await db.collection('cuadreCaja').add({fecha, tipo:'Salida', concepto:`${categoria}${descripcion?' — '+descripcion:''}`, monto:Number(monto)});
+      const batch = db.batch();
+      batch.set(db.collection('gastos').doc(), {fecha, categoria, descripcion, monto:Number(monto)});
+      batch.set(db.collection('cuadreCaja').doc(), {fecha, tipo:'Salida', concepto:`${categoria}${descripcion?' — '+descripcion:''}`, monto:Number(monto)});
+      await guardarLote(batch);
+      render(); alert(`Gasto de ${fmtMoney(monto)} guardado.`);
     }
     catch(e){ alert('No se pudo registrar el gasto: ' + e.message); }
   };
@@ -6282,37 +6635,16 @@ function attachHandlers(){
     const valorDeseado = Number(document.getElementById('ipt-valor').value);
     if(!confirm(`Esto va a dejar el stock en ${fmt(valorDeseado)}. ¿Continuar?`)) return;
     try{
-      if(seleccion==='casata'){
-        const totalProducido = state.produccion.reduce((s,p)=>s+Number(p.cmTotal||0),0);
-        const totalVendido = state.ventas.filter(v=>(!v.producto || v.producto==='casata')).reduce((s,v)=>s+Number(v.cmVendidos||0),0);
-        const nuevoAjuste = valorDeseado - (totalProducido - totalVendido);
-        await db.collection('settings').doc('config').set({ajusteStockCasata: nuevoAjuste}, {merge:true});
-      } else if(seleccion.startsWith('parrilla|')){
-        const talla = seleccion.split('|')[1];
-        const totalProducido = state.produccionParrillas.filter(p=>p.talla===talla).reduce((s,p)=>s+Number(p.unidades||0),0);
-        const totalVendido = state.ventas.filter(v=>v.producto==='parrillas' && v.talla===talla).reduce((s,v)=>s+Number(v.cmVendidos||0),0);
-        const nuevoAjuste = valorDeseado - (totalProducido - totalVendido);
-        const ajustesActuales = Object.assign({}, state.settings.ajustesStockParrillas||{});
-        ajustesActuales[talla] = nuevoAjuste;
-        await db.collection('settings').doc('config').set({ajustesStockParrillas: ajustesActuales}, {merge:true});
-      } else if(seleccion.startsWith('colchon|')){
-        const [, tipo, medida] = seleccion.split('|');
-        const totalProducido = state.produccionColchones.filter(p=>p.tipoColchon===tipo && p.medida===medida).reduce((s,p)=>s+Number(p.unidades||0),0);
-        const totalVendido = state.ventas.filter(v=>v.producto===tipo && v.medida===medida).reduce((s,v)=>s+1,0);
-        const nuevoAjuste = valorDeseado - (totalProducido - totalVendido);
-        const ajustesActuales = Object.assign({}, state.settings.ajustesStockColchones||{});
-        ajustesActuales[tipo+'|'+medida] = nuevoAjuste;
-        await db.collection('settings').doc('config').set({ajustesStockColchones: ajustesActuales}, {merge:true});
-      }
+      const clave = seleccion==='casata' ? 'casata' : seleccion.startsWith('parrilla|') ? 'par|'+seleccion.split('|')[1] : 'col|'+seleccion.slice(8);
+      const cantidad = valorDeseado - movInventario(clave).queda;
+      if(cantidad) await db.collection('settings').doc('config').set({ajustesInventario: firebase.firestore.FieldValue.arrayUnion({id:uid(), item:clave, fecha:todayISO(), cantidad, por:myNombre})}, {merge:true});
     }catch(e){ alert('No se pudo aplicar la corrección: ' + e.message); }
   };
 
   const ajusteStockCasataBtn = document.getElementById('ajuste-stock-casata-guardar');
   if(ajusteStockCasataBtn) ajusteStockCasataBtn.onclick = async ()=>{
     const valorDeseado = Number(document.getElementById('ajuste-stock-casata').value);
-    const totalProducido = state.produccion.reduce((s,p)=>s+Number(p.cmTotal||0),0);
-    const totalVendido = state.ventas.filter(v=>(!v.producto || v.producto==='casata')).reduce((s,v)=>s+Number(v.cmVendidos||0),0);
-    const nuevoAjuste = valorDeseado - (totalProducido - totalVendido);
+    const nuevoAjuste = Number(state.settings.ajusteStockCasata||0) + valorDeseado - stockCasataTerminada();
     if(!confirm(`Esto va a dejar el stock terminado de casata en ${fmt(valorDeseado)} cm. ¿Continuar?`)) return;
     try{ await db.collection('settings').doc('config').set({ajusteStockCasata: nuevoAjuste}, {merge:true}); }
     catch(e){ alert('No se pudo guardar: ' + e.message); }
