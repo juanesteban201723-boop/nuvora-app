@@ -489,6 +489,9 @@ const CATALOGO_2026 = [
   {linea:'Línea Resortado', id:'cat_resortado_yacar', label:'Resortado · yacar', precios:[340000,365000,390000,445000,590000]},
   {linea:'Línea Resortado', id:'cat_resortado_plus', label:'Resortado Plus', precios:[390000,425000,450000,515000,675000]},
   {linea:'Línea Resortado', id:'cat_doble_pillow', label:'Doble Pillow', precios:[500000,545000,580000,665000,880000]},
+  // Contados el 23-dic-2026; todavía no tienen precio en la lista (se escribe al vender)
+  {linea:'Línea Resortado', id:'cat_resortado_orto_falso_pillow', label:'Resortado Ortopédico Falso Pillow', precios:[0,0,0,0,0]},
+  {linea:'Línea Resortado', id:'cat_resortado_orto_doble_falso_pillow', label:'Resortado Ortopédico Doble Falso Pillow', precios:[0,0,0,0,0]},
   {linea:'Línea Ortopédica', id:'cat_ortopedico_plus', label:'Ortopédico Plus', precios:[370000,405000,430000,490000,640000]},
   {linea:'Línea Ortopédica', id:'cat_ortopedico_premium', label:'Ortopédico Premium', precios:[415000,450000,480000,550000,710000]},
   {linea:'Línea Ortopédica', id:'cat_doble_pillow_ortopedico', label:'Doble Pillow Ortopédico', precios:[535000,580000,620000,710000,920000]},
@@ -720,6 +723,7 @@ function startListeners(){
       state[campo] = snap.docs.map(d=>({id:d.id, ...d.data()}));
       llego(col);
       if(col==='materiales' && compraEnlace) setTimeout(aplicarCompraEnlace, 300);
+      if(col==='materiales' && conteoEnlace && !conteoEnlace.abierto) setTimeout(abrirConteoEnlace, 300);
     }, fallo(col)));
   });
   unsubscribers.push(db.collection('settings').doc('config').onSnapshot(doc=>{
@@ -1080,7 +1084,7 @@ function costoPromedio(nombre, corte){
     cantidadTotal += cant;
     valorTotal += costo;
   });
-  return cantidadTotal>0 ? valorTotal/cantidadTotal : 0;
+  return cantidadTotal>0 ? valorTotal/cantidadTotal : costoInicial;
 }
 function valorInventario(nombre){
   return Math.max(0, stockMaterial(nombre)) * costoPromedio(nombre);
@@ -1573,9 +1577,10 @@ function renderProducir(){
 
 // ---------------- INVENTARIO ----------------
 function renderInventarioGeneral(){
+  if(conteoEnlace && myRole==='admin') return renderConteo();
   const mats = state.materiales.slice().sort((a,b)=>a.nombre.localeCompare(b.nombre)).map(m=>({m, ...movInventario('mat|'+m.nombre), valor:valorInventario(m.nombre)}));
   const prods = productoTerminadoLista(), sueltos = vendidoSinFabricar();
-  const vMat = suma(mats,x=>x.valor), vProd = suma(prods,x=>x.valor);
+  const vMat = suma(mats,x=>x.valor), vProd = suma(prods,x=>x.valor), vLista = suma(prods,p=>Math.max(0,p.cant)*precioLista(p.clave));
   const filaMat = x=>{ const u = esc(x.m.unidad||'kg'), bajo = x.queda < Number(x.m.stockMinimo||0); return `<tr>
       <td><b>${esc(x.m.nombre)}</b><br><span class="chico">compramos ${fmt(x.entro)} · usamos/vendimos ${fmt(x.salio)}</span></td>
       <td class="num ${x.queda<0||bajo?'neg':''}" style="font-weight:700">${fmt(x.queda)} ${u}${bajo&&x.queda>=0?'<br><span class="tag-bajo">poco</span>':''}</td>
@@ -1583,7 +1588,8 @@ function renderInventarioGeneral(){
   const hayNeg = mats.some(x=>x.queda<0) || prods.some(p=>p.cant<0);
   const opciones = (g, arr)=> `<optgroup label="${g}">${arr.map(o=>`<option value="${esc(o[0])}">${esc(o[1])}</option>`).join('')}</optgroup>`;
   return `<div class="value-card"><div class="name">El inventario vale</div><div class="amount">${fmtMoney(vMat+vProd)}</div>
-      <div class="chico">Materiales ${fmtMoney(vMat)} · Productos ${fmtMoney(vProd)} (a precio de costo)</div></div>
+      <div class="chico">Materiales ${fmtMoney(vMat)} · Productos ${fmtMoney(vProd)} (a precio de costo)</div>
+      ${vLista?`<div class="chico">Los productos, a precio de lista de venta: <b>${fmtMoney(vLista)}</b></div>`:''}</div>
   ${tienePermiso('producir')?`<button class="add-btn ancho" data-goto="producir">＋ Registrar lo que fabricamos</button>`:''}
   ${hayNeg?`<div class="alert-banner">En rojo hay cantidades por debajo de cero: se usó o vendió más de lo registrado. Falta anotar una compra o una fabricación, o contar y corregir abajo.</div>`:''}
   <div class="card"><div class="card-title">Materiales</div>
@@ -1882,6 +1888,7 @@ function renderMas(){
 
 // ---------------- HANDLERS NUEVOS ----------------
 function attachHandlersNuevos(){
+  attachConteo();
   document.querySelectorAll('[data-ver-informe]').forEach(b=>{ b.onclick = ()=>{ informeMesSel = b.getAttribute('data-ver-informe'); activeTab = 'informe'; render(); window.scrollTo(0,0); }; });
   document.querySelectorAll('[data-mes]').forEach(b=>{ b.onclick = ()=>{ informeMesSel = b.getAttribute('data-mes'); render(); }; });
   document.querySelectorAll('[data-abrir-cuenta]').forEach(f=>{ f.onclick = ()=>{ if(!tienePermiso('cuentas')) return; cuentasVista = f.getAttribute('data-vista'); cuentasPersona = f.getAttribute('data-abrir-cuenta'); activeTab = 'cuentas'; render(); window.scrollTo(0,0); }; });
@@ -2753,6 +2760,108 @@ function aplicarCompraEnlace(){
   docCompra = d;
   if(getTabsForCurrentUser().some(t=>t.id==='inventario')) activeTab = 'inventario';
   render(); window.scrollTo(0,0);
+}
+
+// ---------- Conteo de inventario que llega por enlace: se revisa y se guarda con un toque ----------
+// {id, f:fecha, it:[{m:nombre, u:unidad, c:cantidad, v:costo opcional, k:clave de producto opcional, n:nota, d:1 si falta confirmar}]}
+let conteoEnlace = null;
+(function(){
+  const h = location.hash || '';
+  if(!h.startsWith('#conteo=')) return;
+  try{
+    let b = h.slice(8).replace(/-/g,'+').replace(/_/g,'/');
+    while(b.length % 4) b += '=';
+    conteoEnlace = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b), c=>c.charCodeAt(0))));
+    if(!conteoEnlace.id || !Array.isArray(conteoEnlace.it) || !/^\d{4}-\d\d-\d\d$/.test(conteoEnlace.f)) throw new Error('incompleto');
+  }catch(e){ conteoEnlace = null; alert('El enlace del conteo está dañado. Pide uno nuevo.'); }
+  history.replaceState(null, '', location.pathname + location.search);
+})();
+function precioLista(clave){
+  const [tipo, a, b] = clave.split('|');
+  if(tipo==='par') return Number(PRECIOS_PRODUCTOS.parrilla_estandar.opciones[TALLA_A_MEDIDA_PARRILLA[a]])||0;
+  if(tipo==='col' && PRECIOS_PRODUCTOS[a] && PRECIOS_PRODUCTOS[a].opciones) return Number(PRECIOS_PRODUCTOS[a].opciones[b])||0;
+  return 0;
+}
+function raices(n){ return normalizarNombre(n).split(/[^a-z0-9.ñ]+/).filter(Boolean).map(w=>w.length>3?w.replace(/s$/,'').replace(/e$/,''):w); }
+// Decide a qué material de la app corresponde cada renglón
+function prepararLineaConteo(x){
+  if(x.listo) return;
+  x.listo = true; x.si = !x.d; x.aviso = x.n || '';
+  if(x.k){ x.destino = x.k; return; }
+  const igual = state.materiales.find(m=>normalizarNombre(m.nombre)===normalizarNombre(x.m));
+  x.destino = igual ? 'mat|'+igual.nombre : '';
+  if(igual) return;
+  const mias = raices(x.m);
+  const parecido = state.materiales.find(m=>{ const r = raices(m.nombre); return r.length && (r.every(w=>mias.includes(w)) || mias.every(w=>r.includes(w))); });
+  if(parecido){ x.si = false; x.aviso = `En la app hay “${parecido.nombre}”. Si es el mismo, elígelo abajo; si no, déjalo como nuevo. ${x.aviso}`; }
+}
+function unidadDistinta(x){
+  const m = x.destino.startsWith('mat|') && state.materiales.find(m=>'mat|'+m.nombre===x.destino);
+  return m && normalizarNombre(m.unidad||'kg')!==normalizarNombre(x.u) ? (m.unidad||'kg') : '';
+}
+function lineaCargada(i){ return (state.settings.ajustesInventario||[]).some(a=>a.conteo===conteoEnlace.id && a.linea===i); }
+function abrirConteoEnlace(){
+  if(!conteoEnlace || conteoEnlace.abierto) return;
+  conteoEnlace.abierto = true;
+  if(myRole!=='admin'){ conteoEnlace = null; alert('El conteo lo carga un administrador.'); return; }
+  activeTab = 'inventarioGeneral'; render(); window.scrollTo(0,0);
+}
+function renderConteo(){
+  const c = conteoEnlace; c.it.forEach(prepararLineaConteo);
+  const fila = (x,i)=>{
+    if(lineaCargada(i)) return `<div class="card" style="padding:10px 16px">✓ <b>${esc(x.m)}</b> <span class="chico">ya cargado</span></div>`;
+    const du = unidadDistinta(x), existe = x.destino.startsWith('mat|'), costoApp = existe ? costoPromedio(x.destino.slice(4)) : 0;
+    return `<div class="card" style="padding:12px 16px">
+      <label style="display:flex;gap:10px;align-items:center;font-size:15px;text-transform:none;letter-spacing:0;color:inherit"><input type="checkbox" data-ct-si="${i}" ${x.si?'checked':''} style="width:22px;height:22px;flex:none"><b>${esc(x.m)}</b></label>
+      ${x.aviso?`<div class="chico" style="margin:4px 0">${esc(x.aviso)}</div>`:''}
+      ${du?`<div class="chico neg" style="margin:4px 0">La app lo lleva en ${esc(du)}: escribe cuántos ${esc(du)} son.</div>`:''}
+      <div class="form-grid" style="padding:6px 0 0"><div><label>Había (${esc(du||x.u)})</label><input type="number" step="any" inputmode="decimal" id="ct-c-${i}" data-ct-c="${i}" value="${escAttr(x.c)}"></div>
+      ${x.k?`<div><label>Precio de lista</label><div style="padding:10px 0">${precioLista(x.k)?fmtMoney(precioLista(x.k)):'sin precio'}</div></div>`
+        : costoApp>0?`<div><label>Costo en la app</label><div style="padding:10px 0">${fmtMoney(costoApp)}</div></div>`
+        : `<div><label>Costo por ${esc(du||x.u)}</label><input type="number" step="any" inputmode="decimal" id="ct-v-${i}" data-ct-v="${i}" value="${escAttr(x.v||'')}" placeholder="Si lo sabes"></div>`}
+      ${x.k?'':`<div class="full"><label>Guardar en</label><select data-ct-d="${i}"><option value="">Material nuevo: ${esc(x.m)}</option>${state.materiales.map(m=>`<option value="${escAttr('mat|'+m.nombre)}" ${x.destino==='mat|'+m.nombre?'selected':''}>${esc(m.nombre)} (${esc(m.unidad||'kg')})</option>`).join('')}</select></div>`}</div></div>`; };
+  const faltan = c.it.map((x,i)=>i).filter(i=>!lineaCargada(i)), van = faltan.filter(i=>c.it[i].si).length;
+  const grupo = (t, si)=>{ const is = faltan.filter(i=>!!c.it[i].d===!si); return is.length?`<div class="card-title" style="margin:16px 4px 8px">${t}</div>${is.map(i=>fila(c.it[i],i)).join('')}`:''; };
+  const hechas = c.it.map((x,i)=>i).filter(lineaCargada);
+  return `<div class="value-card"><div class="name">Conteo del ${esc(c.f)}</div><div class="amount">${faltan.length?`${van} para cargar`:'Todo cargado ✓'}</div>
+      <div class="chico">Lo marcado se guarda como lo que había ese día. No se borra ninguna compra ni venta.</div></div>
+    ${faltan.length?`<button class="add-btn ancho" data-ct-guardar>✔ Cargar lo marcado (${van})</button>`:''}
+    <button class="export-btn" id="ct-salir" style="margin:10px 0">← Salir ${faltan.length?'sin cargar':'al inventario'}</button>
+    ${grupo('Listos', true)}${grupo('Por confirmar (no se cargan si no los marcas)', false)}
+    ${hechas.map(i=>fila(c.it[i],i)).join('')}`;
+}
+function attachConteo(){
+  if(!conteoEnlace || activeTab!=='inventarioGeneral') return;
+  const it = conteoEnlace.it, cada = (at, f)=> document.querySelectorAll(`[${at}]`).forEach(el=> f(el, it[Number(el.getAttribute(at))]));
+  cada('data-ct-si', (el,x)=> el.onchange = ()=>{ x.si = el.checked; render(); });
+  cada('data-ct-c', (el,x)=> el.oninput = ()=>{ x.c = el.value; });
+  cada('data-ct-v', (el,x)=> el.oninput = ()=>{ x.v = el.value; });
+  cada('data-ct-d', (el,x)=> el.onchange = ()=>{ x.destino = el.value; if(unidadDistinta(x)){ x.c = ''; x.v = ''; } render(); });
+  const salir = document.getElementById('ct-salir'); if(salir) salir.onclick = ()=>{ conteoEnlace = null; render(); window.scrollTo(0,0); };
+  const btn = document.querySelector('[data-ct-guardar]'); if(btn) btn.onclick = guardarConteoEnlace;
+}
+async function guardarConteoEnlace(){
+  const c = conteoEnlace, filas = c.it.map((x,i)=>({x,i})).filter(({x,i})=>x.si && !lineaCargada(i));
+  if(!filas.length){ alert('No hay nada marcado.'); return; }
+  const vistos = new Set();
+  for(const {x} of filas){
+    if(String(x.c).trim()==='' || !(Number(x.c)>=0)){ alert(`Falta cuánto había de “${x.m}”. Escríbelo o quítale la marca.`); return; }
+    const item = x.destino || 'mat|'+x.m;
+    if(vistos.has(item)){ alert(`Hay dos renglones que van al mismo sitio (“${x.m}”). Deja uno solo.`); return; }
+    vistos.add(item);
+  }
+  if(!confirm(`Se van a cargar ${filas.length} cosas con lo que había el ${c.f}. ¿Guardar?`)) return;
+  const batch = db.batch(), ajustes = [];
+  filas.forEach(({x,i})=>{
+    const item = x.destino || 'mat|'+x.m, v = Number(x.v)||0;
+    const m = item.startsWith('mat|') && state.materiales.find(m=>'mat|'+m.nombre===item);
+    if(item.startsWith('mat|') && !m) batch.set(db.collection('materiales').doc(), {nombre:x.m, tipo:'Otro', unidad:x.u, stockInicial:0, stockMinimo:0, costoInicial:v});
+    else if(m && v && !(costoPromedio(m.nombre)>0)) batch.update(db.collection('materiales').doc(m.id), {costoInicial:v});
+    ajustes.push({id:uid(), item, fecha:c.f, cantidad:Number(x.c)-movInventario(item, null, c.f).queda, por:myNombre, conteo:c.id, linea:i});
+  });
+  batch.set(db.collection('settings').doc('config'), {ajustesInventario: firebase.firestore.FieldValue.arrayUnion(...ajustes)}, {merge:true});
+  try{ await batch.commit(); alert('Inventario cargado.'); render(); window.scrollTo(0,0); }
+  catch(e){ alert('No se pudo guardar, no se cargó nada: ' + e.message); }
 }
 
 function nuevoDocCompra(){
