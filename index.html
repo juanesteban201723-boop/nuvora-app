@@ -2772,6 +2772,7 @@ function aplicarCompraEnlace(){
 let conteoEnlace = null;
 (function(){
   const h = location.hash || '';
+  if(h.startsWith('#carga=')){ abrirCargaCorta(h.slice(7)); return; }
   if(!h.startsWith('#conteo=')) return;
   try{
     let b = h.slice(8).replace(/-/g,'+').replace(/_/g,'/');
@@ -2781,6 +2782,23 @@ let conteoEnlace = null;
   }catch(e){ conteoEnlace = null; alert('El enlace del conteo está dañado. Pide uno nuevo.'); }
   history.replaceState(null, '', location.pathname + location.search);
 })();
+// Enlace corto #carga=<archivo>.<llave>: el conteo está cifrado en conteos/ y solo se abre con la llave del enlace
+async function abrirCargaCorta(t){
+  history.replaceState(null, '', location.pathname + location.search);
+  try{
+    const [archivo, llave] = t.split('.');
+    if(!/^[a-z0-9-]+$/.test(archivo) || !llave) throw new Error('enlace incompleto');
+    const b64 = (x)=> Uint8Array.from(atob(x.replace(/-/g,'+').replace(/_/g,'/').padEnd(Math.ceil(x.length/4)*4,'=')), c=>c.charCodeAt(0));
+    const r = await fetch('conteos/'+archivo+'.txt', {cache:'no-store'});
+    if(!r.ok) throw new Error('no se encontró el inventario');
+    const datos = b64((await r.text()).trim());
+    const k = await crypto.subtle.importKey('raw', b64(llave), 'AES-GCM', false, ['decrypt']);
+    const claro = await crypto.subtle.decrypt({name:'AES-GCM', iv:datos.slice(0,12)}, k, datos.slice(12));
+    conteoEnlace = JSON.parse(new TextDecoder().decode(claro));
+    if(currentUser && myRole){ if(!porCargar.has('materiales')) setTimeout(abrirConteoEnlace, 300); }
+    else showAuthError('Entra con tu usuario de administrador para cargar el inventario.');
+  }catch(e){ conteoEnlace = null; alert('No se pudo abrir el inventario: ' + e.message); }
+}
 function precioLista(clave){
   const [tipo, a, b] = clave.split('|');
   if(tipo==='par') return Number(PRECIOS_PRODUCTOS.parrilla_estandar.opciones[TALLA_A_MEDIDA_PARRILLA[a]])||0;
